@@ -1,0 +1,41 @@
+'use strict';
+const {chromium}=require('playwright');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const fs=require('node:fs');
+const out=path.resolve(process.argv[2]||path.join(__dirname,'视觉检查'));
+fs.mkdirSync(out,{recursive:true});
+const {createService,start}=require('../server.cjs');
+(async()=>{
+  const folder=fs.mkdtempSync(path.join(out,'inspect-'));
+  const service=createService(folder);
+  const url=await start(service,0);
+  let browser;
+  try {
+    browser=await chromium.launch({channel:'msedge',headless:true,downloadsPath:folder});
+    const p=await browser.newPage({viewport:{width:1440,height:900}});
+    p.on('pageerror',e=>console.log(e.message));p.on('console',e=>{if(e.type()==='error') console.log(e.text());});
+    const go=async action=>p.locator('[data-action="'+action+'"]').first().click({timeout:3000});
+    const snap=async(name,fullPage=true)=>{await p.screenshot({path:path.join(out,name+'.png'),fullPage});console.log(name,await p.evaluate(()=>[innerWidth,document.body.scrollWidth,innerHeight,document.body.scrollHeight]));};
+    const size=async(width,height)=>p.setViewportSize({width,height});
+    await p.goto(url);await p.locator('.orders').waitFor({timeout:3000});
+    console.log((await p.locator('body').innerText()).slice(0,220));
+    await snap('desk');
+    await size(1366,768);await snap('desk1366');
+    await go('create');await snap('create');await go('close');
+    await p.locator('[data-role-link=helper]').click();await p.locator('[data-role=helper] .orders').waitFor();await snap('helper');
+    await p.locator('[data-role-link=admin]').click();await p.locator('[data-role=admin] .orders').waitFor();await snap('admin');
+    const nav=async id=>p.locator('[data-action=nav][data-id='+id+']').first().click();
+    await nav('rules');await snap('rules');
+    await nav('desk');await nav('ledger');await snap('ledger',false);
+    await nav('desk');
+    await size(1024,800);await snap('desk1024');
+    await size(390,844);await snap('desk390');
+    await nav('rules');await snap('rules390');
+    await nav('desk');await nav('ledger');await snap('ledger390');
+    await size(320,700);await nav('desk');await snap('desk320');
+    await p.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+    await p.locator('.orders').waitFor({timeout:3000});
+    console.log('File mode ok');
+  } finally {if(browser)await browser.close();service.close();service.closeAllConnections();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

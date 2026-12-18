@@ -1,0 +1,2005 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Usya12TJnGgzaeVgHib3bZsM9Jlh0E3wJsX6fNXOTk='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#0e2931">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%230c776d' width='40' height='40' rx='10'/%3E%3Cpath d='M5 21h30l-6 8H11z M18 6v12H8z M21 8l10 10H21z' fill='white'/%3E%3C/svg%3E">
+<title>同舟 · 互助单担保结算</title>
+<style>*{box-sizing:border-box}
+:root{
+ --ink:#152f3a;--deep:#0d2931;--sub:#526a77;--muted:#617682;--line:#dfe7ea;--hair:#e8edef;
+ --wash:#f3f6f7;--brand:#086e62;--strong:#04574d;--mint:#e4f6ef;--slate:#335060;--radius:15px;
+ --shadow:0 2px 4px rgba(19,51,66,.024);--pad:clamp(18px,1.65vw,28px);--pad-sm:clamp(14px,1.35vw,23px);
+ font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+ color:var(--ink);background:var(--wash);font-size:14px;line-height:1.55;font-synthesis:none;
+}
+body,h1,h2,h3,p,ol,fieldset,legend{margin:0;padding:0}
+html{min-width:300px;scroll-padding-top:15px}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;text-align:inherit}
+button,select,input,textarea{-webkit-tap-highlight-color:transparent}
+button{transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s}
+button:disabled{opacity:.47;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #37aa9680;outline-offset:3px}
+:focus:not(:focus-visible){outline:none}
+[hidden]{display:none!important}
+h1,h2,h3,b,strong{font-weight:650}
+h1{font-size:26px;line-height:1.35;letter-spacing:.5px}
+h2{font-size:18px;line-height:1.45}
+h3{font-size:14px;line-height:1.5}
+p,small{color:var(--muted)}
+small{font-size:12px}
+svg.ico{flex:none;display:inline-block;vertical-align:middle}
+.amt,time,.order-time,.item-title span,.ledger td,.pill,.change-flow{font-variant-numeric:tabular-nums}
+.amt{font-family:"Segoe UI",Arial,"Microsoft YaHei",sans-serif}
+.muted,.footnote{font-size:13px;line-height:1.7;color:var(--muted)}
+.clip{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.negative,.form-error{color:#ab3f2a;font-size:13px}
+.plus{color:var(--brand)}
+.minus{color:#a75230}
+.skip{position:fixed;top:-100px;left:12px;z-index:1000;background:white;color:var(--brand);padding:10px}
+.skip:focus{top:12px}
+.wrap{width:min(92%,1480px);margin:0 auto}
+.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.actions,.btn,.textbtn,.pill,.status,.nav,.book-btn,.brand,.top-tools,.clock-strip,.sort,.filter,.total-copy strong,.total-copy em,.feedback,.alert,.timer,.tip>span,.pagination,.tl-title,.search,.modal-actions,.audit-heading,.radio,.search label,.book-controls{display:flex;align-items:center;gap:8px}
+.btn,.textbtn,.pill,.status,.nav,.book-btn,.sort,.filter,.adjust,.btn.mini{justify-content:center;white-space:nowrap}
+.btn{border-radius:9px;min-height:41px;padding:8px 17px;line-height:1.4;letter-spacing:.2px;font-weight:600;font-size:14px;border:1px solid transparent}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 2px 3px #00423a12}
+.btn.primary:not(:disabled):hover{background:var(--strong);border-color:var(--strong)}
+.btn.secondary,.btn.mini{background:white;border-color:#cfdbdf;color:#2e4a58;box-shadow:0 1px 1px #173f4b04}
+.btn.secondary:not(:disabled):hover,.btn.mini:not(:disabled):hover,.sort:hover{background:#f4faf8;border-color:#83b4ab;color:var(--brand)}
+.textbtn{color:var(--brand);font-size:13px;font-weight:600;gap:5px}
+.textbtn:hover{color:var(--strong);text-decoration:underline;text-underline-offset:3px}
+.full{width:100%}
+.btn.mini{min-height:30px;padding:4px 12px;font-size:12px}
+.actions{gap:12px}
+.top{background:#102c35;color:white}
+.top-inner{display:flex;align-items:center;min-height:68px;gap:clamp(26px,4.5vw,84px)}
+.brand{font-size:23px;font-weight:700;letter-spacing:1px;line-height:1;white-space:nowrap}
+.brand-sub{font-size:15px;color:#c4d5d9;font-weight:500;border-left:1px solid #49616a;padding-left:13px;margin-left:4px;letter-spacing:.5px;line-height:1.25}
+.top nav{align-self:stretch;display:flex;gap:clamp(13px,2.6vw,46px)}
+.nav{position:relative;font-size:15px;color:#c0d1d5;font-weight:500;padding:0 4px;min-height:100%}
+.nav:hover,.nav.active{color:#fff}
+.nav.active::after{content:"";position:absolute;bottom:0;left:1px;right:1px;height:3px;background:#69dcc2;border-radius:2px 2px 0 0}
+.nav.active .ico{color:#7ee1c9}
+.top-tools{margin-left:auto;gap:24px;white-space:nowrap}
+.sandbox-tag{font-size:13px;display:flex;align-items:center;gap:6px;color:#9be5d5}
+.book-btn{padding:9px 12px;background:#ffffff0a;border:1px solid #ffffff30;border-radius:8px;color:#f6fafb;font-size:13px;font-weight:550}
+.book-btn:hover{background:#ffffff1c}
+.book-btn span{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.page-title,.detail-top,.detail-name,.panel-title,.section-label,.tip,.ledger-tools,.ledger-note,.modal-head,.order-summary,.book-controls,.usage>div,.forecast>div,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-title{padding:26px 0 20px}
+.title-wrap,.clock-strip{display:flex;align-items:center}
+.title-wrap{gap:22px}
+.clock-strip{font-size:13px;color:var(--muted);gap:7px}
+.clock-strip time{color:var(--slate);font-size:13px}
+.adjust{margin-left:4px}
+.metrics{display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(0,3fr);gap:18px;margin-bottom:20px}
+.total{border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:clamp(16px,1.8vw,32px);padding:15px 20px;min-height:129px;background:#123e43;color:white;box-shadow:var(--shadow)}
+.total:hover{background:#17494d}
+.gauge{position:relative;flex:none;width:95px;height:95px}
+.gauge svg{width:100%;display:block}
+.gauge>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.gauge b{font-size:25px;letter-spacing:-.7px}
+.gauge b.small{font-size:19px}
+.gauge small{color:#d4e8e7;margin-top:3px;font-size:11px}
+.total-copy{text-align:left;white-space:nowrap}
+.total-copy strong{font-size:16px;gap:7px}
+.total-copy strong svg,.total-copy em{color:#89ebd1}
+.total-copy span,.total-copy em{font-size:12px;display:flex;align-items:center}
+.total-copy span{margin:5px 0 8px;color:#c7dfde}
+.total-copy em{font-family:inherit;font-weight:600;font-style:normal;gap:6px}
+.values{display:grid;align-items:center;grid-template-columns:repeat(3,1fr);padding:19px 0}
+.value{padding:0 clamp(22px,3vw,53px);position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.value+.value:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:var(--line)}
+.value-label{font-weight:550;font-size:14px;color:var(--sub);display:flex;align-items:center;gap:9px}
+.value-label i{width:9px;height:9px;border-radius:3px;background:#32b594}
+.value.frozen i{background:#eaaa44}
+.value.earned i{background:#6f9ce6}
+.value strong{line-height:1.2;font-size:34px;letter-spacing:-.5px}
+.value small{font-size:13px}
+.value small b{font-weight:600;color:var(--slate)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(380px,1fr);gap:20px;align-items:start}
+.panel-title{padding:19px var(--pad) 0}
+.panel-title>span,.section-label>span{color:var(--muted);font-size:12px}
+.orders{overflow:hidden}
+.search label,.sort{border:1px solid #d9e2e6;border-radius:8px;padding:0 10px;min-height:35px;color:var(--sub)}
+.search label{background:#fbfcfd;gap:7px}
+.sort{font-weight:500;font-size:12px;gap:5px}
+.search input{font-size:13px;border:none;background:transparent;padding:5px 0;width:clamp(125px,12vw,210px);outline:none}
+.search label:focus-within{box-shadow:0 0 0 3px #0b8f7421;border-color:#79b7a8}
+input::placeholder,textarea::placeholder{color:#80929d}
+.filters{padding:8px var(--pad) 0;display:flex;gap:clamp(10px,1.5vw,25px);border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.filter{color:var(--sub);font-size:13px;font-weight:500;gap:6px;padding:10px 2px 12px;border-bottom:2px solid transparent}
+.filter:hover,.filter.current{color:var(--brand)}
+.filter.current{font-weight:650;border-bottom-color:var(--brand)}
+.filter span{padding:0 6px;background:#eff3f5;border-radius:6px;font-size:11px;line-height:18px;min-width:19px;text-align:center;font-weight:600}
+.filter.current span{background:#dbf0e9}
+.columns,.order-row{display:grid;align-items:center;grid-template-columns:minmax(0,1.45fr) minmax(42px,.3fr) minmax(72px,.58fr) minmax(104px,.78fr) 14px;gap:clamp(10px,1.7vw,28px);padding:0 var(--pad);width:100%}
+.columns{background:#f7f9fa;font-size:12px;font-weight:550;color:#58707e;min-height:36px}
+.fee{text-align:right;padding-right:clamp(3px,.75vw,12px)}
+.order-row{position:relative;min-height:72px;border-top:1px solid var(--hair);padding-top:10px;padding-bottom:10px}
+.order-row:hover{background:#f8fbfa}
+.order-row.selected{background:#edf8f4}
+.order-row.selected::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:#0b8874}
+.item-title,.order-time,.detail-name>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.item-title strong,.item-title span,.order-time span,.order-time small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-title strong{font-size:14px;line-height:1.5}
+.item-title span{font-size:12px;color:var(--muted);letter-spacing:.3px;font-family:Consolas,"Segoe UI",sans-serif}
+.order-row .fee{font-size:17px}
+.order-row>svg{color:#91a3ab}
+.order-row.selected>svg{color:var(--brand)}
+.order-time span{font-size:13px;color:#405a68}
+.order-time small{font-size:11px}
+.status,.pill{display:inline-flex;border-radius:7px;font-size:12px;line-height:1.7;min-height:24px;padding:2px 9px;gap:6px;font-weight:600;color:var(--brand);background:#e5f5ef}
+.status:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.waiting{color:#92600a;background:#fff3d7}
+.accepted{color:#315ea1;background:#eaf1ff}
+.disputed{color:#b54b27;background:#ffede7}
+.released{color:#08725c;background:#ddf5eb}
+.refunded{color:#536a75;background:#edf1f4}
+.pagination{padding:14px var(--pad);justify-content:flex-end;font-size:13px;border-top:1px solid var(--hair);gap:12px;color:var(--sub)}
+.detail{padding:21px var(--pad) 22px;overflow-wrap:anywhere;scroll-margin-top:14px}
+.detail-top{padding-bottom:15px;border-bottom:1px solid var(--hair)}
+.detail-name{margin:16px 0}
+.detail-name strong{font-size:16px}
+.detail-name small{font-size:12px}
+.tip{padding:10px 12px;border-radius:8px;font-size:13px;gap:8px;justify-content:flex-start}
+.tip.waiting{background:#fff7e8}
+.tip strong{font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}
+.tip .time-hint{margin-left:auto;font-size:12px}
+.detail-actions{margin:13px 0 0;gap:10px}
+.detail-actions .primary,.detail-actions .secondary:only-child{flex:1}
+.detail-actions .btn{min-height:39px;padding:7px 14px;font-size:13px}
+.feedback{margin-top:11px;color:var(--brand);font-size:13px;padding:10px 12px;border-radius:8px;background:#eef8f5;align-items:flex-start}
+.section-label{margin:19px 0 10px}
+.section-label b{margin-left:9px;color:var(--brand);font-size:14px}
+.section-label span{font-variant-numeric:tabular-nums}
+.changes{border-radius:9px;border:1px solid var(--line);padding:0 14px}
+.change{display:grid;align-items:center;grid-template-columns:1fr 1.35fr .6fr;gap:4px;min-height:38px;font-size:13px}
+.change+.change{border-top:1px solid var(--hair)}
+.change>span{color:var(--sub)}
+.change>b{text-align:right;font-size:14px}
+.change-flow{color:var(--muted);display:flex;align-items:center;justify-content:center;gap:11px;font-size:14px}
+.change-flow svg{color:#8ca1ac}
+.change-flow b{color:var(--ink)}
+.timeline{list-style:none;position:relative}
+.timeline li{display:flex;gap:11px;position:relative;padding-bottom:14px}
+.timeline li:not(:last-child)::before{content:"";position:absolute;left:11px;top:16px;bottom:-5px;background:var(--line);width:1px}
+.timeline li:last-child{padding-bottom:0}
+.node{position:relative;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;flex:none}
+.timeline li>div{flex:1}
+.tl-title{line-height:23px;font-size:13px;gap:9px}
+.tl-title span,.tl-title time,.timeline p{font-size:12px;color:var(--muted)}
+.tl-title time{margin-left:auto}
+.timeline p{margin-top:3px;line-height:1.65}
+.mobile-back{display:none}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:42px 17px;min-height:270px;text-align:center}
+.empty>svg{color:#7a9b9a;margin-bottom:12px}
+.empty strong{font-size:16px;color:var(--slate)}
+.empty p{font-size:13px;margin:6px 0 17px}
+.empty button{font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:20px 0 25px;flex-wrap:wrap;gap:7px 16px}
+footer span{display:flex;gap:6px;align-items:center}
+footer i{height:12px;margin:0 5px;width:1px;background:#c4d1d7}
+
+
+.audit-head{padding:21px var(--pad);display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px 12px}
+.audit-heading{color:var(--brand);font-size:18px}
+.sum-line{font-size:14px;color:var(--slate);margin-top:5px}
+.audit-head .pill{background:#edf6f4;color:#276358;font-size:13px;padding:6px 13px}
+.audit-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-top:1px solid var(--hair);padding-top:16px}
+.audit-stats>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 14px}
+.audit-stats span{font-size:14px;color:var(--sub)}
+.audit-stats strong{font-size:25px}
+.audit-stats small{grid-column:1/-1}
+.ledger,.rules-info,.admin-log{margin-top:18px}
+.ledger{overflow:hidden}
+.ledger-tools{padding:19px var(--pad) 0}
+.segments{display:inline-flex;padding:4px;background:#eef3f4;gap:4px;border-radius:10px}
+.segments button{line-height:1.5;padding:6px 16px;font-size:14px;font-weight:600;color:var(--sub);border-radius:7px;white-space:nowrap}
+.segments button.on{box-shadow:0 1px 3px #133c481a;color:var(--brand);background:white}
+.select-order{display:flex;gap:10px;font-size:13px;color:var(--sub);white-space:nowrap;align-items:center}
+.select-order select{max-width:300px;font-weight:500;min-height:38px;font-size:13px}
+.ledger-note{padding:13px var(--pad);color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.ledger-note>div b{margin-left:9px}
+.ledger-note>div .amt{margin:0}
+.table-scroll,.diagram{overflow:auto;scrollbar-width:thin}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:13px;line-height:1.5;white-space:nowrap}
+th{font-size:12px;background:#f5f8f9;text-align:left;font-weight:600;color:var(--sub);padding:11px 13px;border-top:1px solid var(--hair)}
+td{padding:8px 13px;border-top:1px solid var(--hair)}
+td:first-child:not(.second-line td),th:first-child{padding-left:var(--pad)}
+td:last-child:not(.second-line td),th:last-child{padding-right:var(--pad)}
+td small{display:block;font-size:12px;margin-top:3px}
+td .note{white-space:normal;max-width:340px;min-width:175px;overflow-wrap:anywhere}
+.numcell{text-align:right}
+td.numcell{font-size:14px}
+td.moved b,.pair{color:var(--brand)}
+td.moved span{color:var(--sub)}
+td.moved svg{margin:0 8px;color:#90a2ab}
+td.pair{font-weight:550}
+td.pair svg{margin-right:3px}
+.replay td{padding-top:16px;padding-bottom:16px}
+.pairs td[rowspan]{vertical-align:middle}
+.pairs .second-line td{border-top:1px dashed #e9eef0}
+.footnote{padding:16px var(--pad);border-top:1px solid var(--hair)}
+.rules{display:grid;gap:18px;grid-template-columns:minmax(0,2.4fr) minmax(320px,1fr);align-items:stretch}
+.flow-card{display:flex;flex-direction:column;justify-content:space-between}
+.diagram{padding:15px var(--pad-sm)}
+.flow{width:100%;min-width:670px;display:block}
+.flow-note{display:flex;align-items:center;gap:12px;padding:16px var(--pad);border-top:1px solid var(--line);font-size:13px;color:var(--slate);background:#f9fbfb;border-radius:0 0 var(--radius) var(--radius)}
+.flow-note svg{color:var(--brand)}
+.limit-card form{padding:19px var(--pad) 23px}
+.usage{background:#f5f8f9;border-radius:9px;padding:13px 15px}
+.usage div{font-size:13px;margin-bottom:9px}
+.usage>span{display:block;background:#dde8e8;height:6px;border-radius:3px;overflow:hidden;margin:6px 0}
+.usage>span i{display:block;background:#168075;height:100%;border-radius:3px}
+.rules-info,.admin-log{padding:19px var(--pad) 23px}
+.policies{display:grid;grid-template-columns:repeat(3,1fr);margin-top:17px;gap:37px}
+.policies>div{display:flex;align-items:flex-start;gap:11px}
+.policies svg{color:var(--brand);margin-top:2px}
+.policies p{font-size:13px;line-height:1.7;margin-top:6px}
+.admin-log>div{display:flex;gap:24px;margin-top:12px;font-size:13px;flex-wrap:wrap;color:var(--sub)}
+.admin-log time{color:var(--muted)}
+dialog{padding:0;background:white;border-radius:18px;border:0;width:min(472px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 38px);color:var(--ink);box-shadow:0 24px 80px #071c2b40;scrollbar-width:thin}
+dialog::backdrop{background:#0b253556;backdrop-filter:blur(2px)}
+body:has(dialog[open]){overflow:hidden}
+.modal-head{padding:24px 26px 17px;align-items:flex-start;border-bottom:1px solid var(--hair)}
+.modal-head h2{font-size:20px}
+.modal-head p{font-size:13px;margin-top:6px}
+.x{display:grid;place-items:center;background:#f4f7f8;border-radius:8px;width:30px;height:30px;color:var(--sub);flex:none}
+.x:hover{background:#e8eef0}
+dialog form{padding:20px 26px 23px}
+form{display:flex;flex-direction:column;gap:15px}
+form label,legend{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#34505e}
+form small{font-weight:400}
+form input:not([type=radio]),textarea,select,.field{display:block;width:100%;background:#fff;border:1px solid #cddade;min-height:42px;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-weight:400;color:var(--ink)}
+select{cursor:pointer}
+textarea{resize:vertical;min-height:76px}
+.field{display:flex;align-items:center;gap:5px;padding:0 13px 0 0;white-space:nowrap;color:var(--muted);font-size:13px}
+.field input:not([type=radio]){border:none;background:transparent;outline:none;min-height:40px;padding:7px 11px;font-size:16px;font-weight:600}
+.field:focus-within,form input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 3px #0b8f7421;border-color:#388d7b;outline:none}
+.field input:focus-visible{box-shadow:none}
+fieldset{border:none}
+.radio{flex-direction:row;min-height:40px;border:1px solid #d5dfe2;border-radius:8px;padding:9px 11px;margin-top:7px;cursor:pointer;gap:7px}
+.radio input{accent-color:var(--brand);margin:0}
+.radio:has(:checked){border-color:#1d8574;color:var(--brand);background:#f1faf7}
+.guidance,.forecast{padding:14px 15px;color:var(--slate);font-size:13px;background:#f3f7f8;line-height:1.7;border-radius:9px;overflow-wrap:anywhere}
+.guidance p{color:var(--sub);margin-top:4px}
+.forecast{background:#edf8f4;padding:10px 14px}
+.forecast b{font-size:15px;color:var(--brand);font-variant-numeric:tabular-nums}
+.forecast>div+div{margin-top:4px}
+.form-error:empty{display:none}
+.order-summary{font-size:14px;padding:0 0 13px;border-bottom:1px solid var(--line)}
+.order-summary>div{overflow-wrap:anywhere}
+.order-summary small{display:block;margin-top:4px}
+.order-summary>strong{font-size:16px;color:var(--brand);white-space:nowrap}
+.modal-actions{gap:11px;justify-content:flex-end;margin-top:4px}
+.modal-actions .btn{min-width:95px}
+.booklist{padding:12px 19px;max-height:50dvh;overflow:auto}
+.book-item{display:flex;align-items:center;gap:13px;border-radius:9px;padding:12px;width:100%;color:var(--slate)}
+.book-item>div{flex:1;overflow-wrap:anywhere}
+.book-item b,.book-item small{display:block}
+.book-item small{margin-top:3px}
+.book-item.chosen,.book-item:hover{background:#eff8f4;color:var(--brand)}
+.book-controls{padding:17px 26px 23px;border-top:1px solid var(--hair)}
+.alert{align-items:flex-start;gap:9px;line-height:1.65;font-size:13px;border-radius:8px;padding:12px 14px}
+.alert .ico{margin-top:2px}
+.warn{background:#fff7e8;color:#85550e}
+.error{background:#ffede7;color:#a74627;margin-bottom:14px}
+#flash{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);border:1px solid #416560;border-radius:10px;max-width:calc(100vw - 36px);width:max-content;padding:12px 17px;line-height:1.6;z-index:30;display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;background:#123b3a;color:#fff;box-shadow:0 8px 25px #0a252433}
+#flash.visible{opacity:1;transform:translate(-50%,0)}
+#flash.failure{background:#823822;border-color:#8f4931}
+.startup{padding:14vh 30px;max-width:620px;text-align:center;margin:auto}
+.startup p,.startup button{margin:15px auto}
+
+
+@media(max-width:1280px){
+ .wrap{width:94%}
+ .workspace{grid-template-columns:minmax(0,1.72fr) minmax(350px,1fr);gap:15px}
+ .metrics{gap:15px}
+ .detail{padding-left:18px;padding-right:18px}
+ .top-tools{gap:13px}
+ .book-btn span{max-width:115px}
+ .order-time span{font-size:12px}
+ .columns,.order-row{gap:14px}
+ .value{padding-left:32px}
+}
+@media(max-width:1080px){
+ .wrap{width:95%}
+ .brand-sub{display:none}
+ .top-inner{gap:40px}
+ .nav{font-size:14px}
+ .value{padding:0 16px 0 21px}
+ .value small{font-size:12px}
+ .columns,.order-row{gap:10px;padding-left:16px;padding-right:16px}
+ .filter{gap:4px}
+ .filters{gap:10px}
+ .columns,.order-row{grid-template-columns:minmax(0,1.28fr) 44px minmax(65px,.6fr) 102px 13px}
+ .tip{padding-left:9px;padding-right:9px}
+ .tip .time-hint{font-size:11px}
+ .search input{width:112px}
+ .flow-card{grid-row:1}
+ .rules{grid-template-columns:1fr}
+ .limit-card form{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .limit-card .form-error:not(:empty){grid-column:1/-1}
+ .limit-card button{align-self:stretch}
+ .clock-strip{gap:5px}
+ .title-wrap{gap:15px}
+ .detail-actions .btn{padding:7px 11px}
+}
+@media(max-height:815px) and (min-width:881px){
+ .top-inner{min-height:58px}
+ .page-title{padding:17px 0 15px}
+ .metrics{margin-bottom:15px}
+ .total{min-height:108px;padding:9px 15px}
+ .gauge{width:85px;height:85px}
+ .value strong{font-size:30px}
+ .value{gap:2px}
+ .values{padding:11px 0}
+ .panel-title{padding-top:14px}
+ .order-row{min-height:62px;padding-top:8px;padding-bottom:8px}
+ .filters{padding-top:5px}
+ .filter{padding:8px 2px 9px}
+ .columns{min-height:32px}
+ .detail{padding-top:15px;padding-bottom:15px}
+ .detail-top{padding-bottom:12px}
+ .detail-name{margin:13px 0}
+ .section-label{margin:14px 0 8px}
+ .tip{padding-top:8px;padding-bottom:8px}
+ .timeline li{padding-bottom:10px}
+ .detail-actions{margin-top:11px}
+ .change{min-height:35px}
+ .audit-head{gap:13px 10px;padding-top:15px;padding-bottom:15px}
+ .audit-stats{padding-top:10px}
+ .ledger,.rules-info{margin-top:15px}
+ .policies{margin-top:12px}
+ .rules-info{padding-top:15px;padding-bottom:17px}
+ .limit-card form{gap:12px;padding:15px var(--pad)}
+ .flow{max-height:300px}
+ .ledger-tools{padding-top:14px}
+ .ledger-note{padding:10px var(--pad)}
+}
+@media(max-width:880px){
+ .wrap{width:94%}
+ .top-inner{min-height:62px;gap:20px}
+ .brand{font-size:21px}
+ .top nav{gap:11px}
+ .nav{font-size:13px;gap:5px}
+ .nav .ico{display:none}
+ .book-btn span{max-width:95px}
+ .sandbox-tag{font-size:12px}
+ .top-tools{gap:10px}
+ .page-title{padding:18px 0 16px}
+ .title-wrap{flex-direction:column;align-items:flex-start;gap:3px}
+ h1{font-size:23px}
+ .clock-strip{font-size:12px}
+ .clock-strip time{font-size:12px}
+ .metrics{grid-template-columns:220px minmax(0,1fr);gap:12px;margin-bottom:15px}
+ .total{padding:12px;gap:12px;min-height:110px}
+ .gauge{width:77px;height:77px}
+ .gauge b{font-size:20px}
+ .gauge b.small{font-size:15px}
+ .value{padding:0 13px}
+ .value strong{font-size:28px}
+ .value-label{font-size:13px;gap:6px}
+ .values{padding:13px 0}
+ .workspace{grid-template-columns:1fr;gap:15px}
+ .columns,.order-row{grid-template-columns:minmax(0,1.35fr) 55px minmax(75px,.58fr) 117px 13px;gap:15px}
+ .mobile-back{display:flex;margin-top:18px}
+ .detail-actions .btn{flex:1}
+ .order-row{min-height:65px;padding-top:9px;padding-bottom:9px}
+ .audit-stats{grid-template-columns:repeat(2,1fr);gap:11px 18px}
+ .policies{gap:17px;grid-template-columns:1fr}
+ .tl-title{flex-wrap:wrap}
+ .book-btn{padding:8px 9px}
+}
+@media(max-width:720px){
+ :root{--pad:16px;--pad-sm:13px;--radius:12px}
+ .wrap{width:calc(100% - 28px)}
+ .top-inner{flex-wrap:wrap;gap:0}
+ .brand{font-size:20px;height:55px}
+ .brand>svg{width:32px;height:32px}
+ .top nav{order:3;min-height:42px;width:100%;gap:0;justify-content:space-between}
+ .nav{font-size:14px;flex:1}
+ .nav .ico{display:block}
+ .book-btn{font-size:12px;gap:6px;padding:6px 8px}
+ .book-btn span{max-width:106px}
+ .top-tools{gap:13px}
+ .page-title{flex-wrap:wrap;gap:13px}
+ .title-wrap{width:100%;flex-direction:row;flex-wrap:wrap;gap:7px 14px;justify-content:space-between}
+ .page-actions{width:100%}
+ .page-actions button{flex:1}
+ .metrics{grid-template-columns:1fr;gap:9px}
+ .total{justify-content:flex-start;gap:15px;min-height:0;padding:10px 16px}
+ .gauge{width:68px;height:68px}
+ .gauge b{font-size:17px}
+ .gauge small{font-size:10px}
+ .total-copy{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .total-copy strong{font-size:15px}
+ .total-copy span{margin:4px 0 0}
+ .total-copy em{grid-column:2;grid-row:1/3}
+ .value{padding:0 11px;align-self:stretch}
+ .value-label{font-size:12px}
+ .value small{font-size:11px}
+ .value strong{font-size:26px}
+ .columns,.order-row{grid-template-columns:minmax(0,1fr) 45px 75px 14px;gap:11px}
+ .order-time{display:none}
+ .panel-title{padding-top:15px}
+ .filters{gap:14px}
+ .ledger-tools,.ledger-note{flex-wrap:wrap;gap:11px}
+ .ledger-tools .segments,.ledger-tools .select-order{width:100%}
+ .select-order select{max-width:100%;min-width:0;flex:1}
+ .segments button{flex:1}
+ .audit-head{display:flex;flex-wrap:wrap;padding:16px}
+ .audit-head .pill{padding:3px 10px}
+ .audit-stats{width:100%}
+ .limit-card form{display:flex;align-items:stretch}
+ .admin-log>div{gap:5px 13px}
+ .flow-note{align-items:flex-start}
+ .nav .ico{width:16px;height:16px}
+ .empty{min-height:200px;padding:28px 12px}
+}
+@media(max-width:500px){
+ .wrap{width:calc(100% - 24px)}
+ h1{font-size:22px}
+ h2{font-size:17px}
+ .clock-strip .adjust{font-size:12px}
+ .title-wrap{gap:4px}
+ .page-title{padding:15px 0}
+ .book-btn span{max-width:85px}
+ .page-actions .btn,.detail-actions .btn{font-size:13px;padding:8px 9px}
+ .value-label i{width:7px;height:7px}
+ .value{padding:0 8px 0 11px}
+ .value small{line-height:1.5}
+ .search input{width:96px;font-size:12px}
+ .search label{min-height:32px;padding:0 8px;gap:5px}
+ .sort{font-size:11px;padding:0 7px;gap:4px;min-height:32px}
+ .filters{padding:9px 13px 0;gap:11px}
+ .filter{font-size:12px;gap:3px;padding:8px 1px 11px}
+ .filter span{font-size:10px;min-width:14px;padding:0 4px;line-height:16px}
+ .columns,.order-row{padding-left:14px;padding-right:13px;grid-template-columns:minmax(0,1fr) 38px 67px 11px;gap:9px}
+ .columns{font-size:11px;min-height:33px}
+ .status{padding:2px 7px;gap:5px}
+ .item-title strong{font-size:13px}
+ .detail{padding:16px 15px}
+ .tip,.tip .time-hint,.clock-strip,.clock-strip time,.clock-strip .adjust{font-size:12px}
+ .tip{gap:7px}
+ .tip strong{font-size:14px}
+ .tl-title{gap:5px}
+ .tl-title time{font-size:11px}
+ .ledger-note>div b{margin-left:4px}
+ footer{font-size:11px}
+ .modal-head{padding:20px 18px 15px}
+ dialog form{padding:16px 18px 20px;gap:13px}
+ .book-controls{padding:14px 18px 18px}
+ .booklist{padding:10px}
+ .audit-stats>div{gap:3px 9px}
+ .audit-stats span{font-size:13px}
+ .audit-stats strong{font-size:23px}
+ .audit-stats small{font-size:11px}
+}
+@media(max-width:380px){
+ .top-tools{gap:7px}
+ .brand{gap:5px;font-size:18px}
+ .sandbox-tag{font-size:11px}
+ .book-btn span{max-width:71px}
+ .book-btn{gap:3px;padding:6px}
+ .book-btn .ico:first-child,.nav .ico,.clock-strip>svg,.tip .time-hint,.search svg{display:none}
+ .clock-strip{gap:4px}
+ .clock-strip .adjust{margin-left:1px}
+ .clock-strip,.clock-strip time,.clock-strip .adjust{font-size:11px}
+ .page-actions .btn{padding:7px 5px;font-size:12px;gap:5px}
+ .value{padding-left:7px;padding-right:4px}
+ .value-label{font-size:11px;gap:4px}
+ .value strong{font-size:23px}
+ .panel-title{padding:13px;gap:8px}
+ .search{gap:5px}
+ .sort{padding:0 5px}
+ .filters{padding:0 10px;gap:8px}
+ .filter span{display:none}
+ .columns,.order-row{padding-left:12px;padding-right:9px;grid-template-columns:minmax(0,1fr) 28px 63px 10px;gap:7px}
+ .status{font-size:11px}
+ .detail-actions .btn{font-size:12px;padding:7px}
+ .modal-actions .btn{min-width:72px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+.flow-compact{display:none}
+@media(max-width:800px) {
+  .flow{display:none}
+  .flow-compact{display:block;margin:0 auto;width:min(100%,420px)}
+  .diagram{padding:15px 12px}
+  .table-scroll{overflow:visible}
+  .table-scroll table,.table-scroll tbody{display:block;white-space:normal}
+  .table-scroll thead{display:none}
+  .table-scroll tr{display:grid;border-top:1px solid var(--line);padding:14px var(--pad);gap:10px}
+  .table-scroll td{display:block;border:0!important;padding:0!important;min-width:0}
+  .table-scroll td small{font-size:11px;margin-top:3px}
+  .table-scroll td .clip{max-width:100%}
+  .table-scroll td .note{min-width:0;max-width:none;line-height:1.6;font-size:12px}
+  .table-scroll td.numcell{font-size:13px}
+  .table-scroll tr>td:nth-child(2):not(.numcell){text-align:right}
+  .table-scroll tr>td:nth-child(2) button{margin-left:auto}
+  .pairs tr{grid-template-columns:1.4fr 1fr .9fr 1fr}
+  .pairs tr.first-line{padding-bottom:7px}
+  .pairs tr.first-line td:nth-child(1){grid-column:1/3}
+  .pairs tr.first-line td:nth-child(2){grid-column:3/-1}
+  .pairs tr.first-line td:nth-child(3){grid-row:2;grid-column:1/3}
+  .pairs tr.first-line td:nth-child(3) small{display:inline;margin-left:7px}
+  .pairs tr.first-line td:nth-child(8){grid-row:2;grid-column:3/-1;text-align:right}
+  .pairs tr.first-line td:nth-child(4)::before,.pairs tr.first-line .numcell::before{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;border-top:1px solid var(--hair);padding-top:7px}
+  .pairs tr.first-line td:nth-child(4)::before{content:"账户"}
+  .pairs tr.first-line td:nth-child(5)::before{content:"变动前"}
+  .pairs tr.first-line td:nth-child(6)::before{content:"变动"}
+  .pairs tr.first-line td:nth-child(7)::before{content:"变动后"}
+  .pairs tr.second-line{padding-top:0;border-top:0}
+  .pairs tr.first-line:nth-child(4n+3),.pairs tr.second-line:nth-child(4n+4){background:#f9fbfc}
+  .replay tr{grid-template-columns:1fr 1fr}
+  .replay td:nth-child(3){grid-column:1/-1}
+  .replay td.numcell{border-radius:6px;background:#f6f9fa;padding:7px 10px!important;text-align:left}
+  .replay td.numcell::before{display:block;font-size:11px;color:var(--muted)}
+  .replay td:nth-child(4)::before{content:"甲可用"}
+  .replay td:nth-child(5)::before{content:"担保冻结"}
+  .replay td:nth-child(6)::before{content:"乙收款"}
+  .replay td:nth-child(7)::before{content:"全账合计"}
+  .replay td.moved svg{margin:0 4px}
+  .sum-line{font-size:13px;line-height:1.75}
+}
+
+
+/* 三个角色使用独立导航，金额和待办按当前端展示。 */
+.nav,a.book-item{text-decoration:none}
+.nav:focus-visible,a.book-item:focus-visible{outline:3px solid #55cdb0;outline-offset:-3px}
+.sandbox-tag:hover{color:#fff}
+.identity{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--brand);margin-right:5px}
+.delivered{background:#f1ebff;color:#6949a9}
+.reward{font-size:15px;color:var(--brand)}
+.reward b{font-size:22px;margin-right:2px}
+[data-role=helper]{--brand:#265c9a;--strong:#1b4375}
+[data-role=helper] .top{background:#162f4c}
+[data-role=helper] .nav.active::after{background:#a1d4ff}
+[data-role=helper] .nav.active .ico,[data-role=helper] .sandbox-tag{color:#b8dcff}
+[data-role=helper] .order-row.selected,[data-role=helper] .filter.current span{background:#edf5ff}
+[data-role=helper] .order-row.selected::before{background:#447fc5}
+[data-role=helper] .wallet{background:linear-gradient(118deg,#1c4073,#306cad)}
+[data-role=admin] .top{background:#252d42}
+[data-role=admin] .total{background:#24364d}
+.wallet{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-content:center;gap:1px 10px;text-align:left;padding:20px 26px;background:linear-gradient(118deg,#0d4247,#0a7166)}
+.wallet>span,.wallet em{display:flex;align-items:center;gap:7px;position:relative;z-index:1}
+.wallet strong{font-size:38px;line-height:1.2;grid-column:1/2;margin-top:3px}
+.wallet em{align-self:end;font-size:13px;font-style:normal;padding-bottom:5px;white-space:nowrap}
+.wallet>svg{position:absolute;right:-10px;bottom:8px;width:138px;opacity:.09}
+.wallet:hover{filter:brightness(1.1)}
+.personal .value{gap:4px}
+.personal .value:hover .value-label{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.personal .value em{font-style:normal;font-size:12px;color:var(--muted);font-weight:500}
+.wallet-list .panel-title{padding-bottom:20px}
+.wallet-list>button{display:flex;width:100%;align-items:center;padding:16px var(--pad);border-top:1px solid var(--hair);gap:14px}
+.wallet-list>button:hover{background:#f5f9fa}
+.wallet-list strong{margin-left:auto;white-space:nowrap}
+.wallet-list div{overflow-wrap:anywhere}
+.wallet-list small{display:block;margin-top:4px}
+.launch{padding:15px 20px 22px}
+.launch p{padding:2px 10px 10px;overflow-wrap:anywhere}
+.launch small{display:block;padding:0 10px}
+.launch .book-item{border:1px solid var(--hair);margin-bottom:12px;background:#f6faf9}
+.launch .book-item:hover{border-color:#8acfc1}
+.launch .book-item small{padding:0}
+.proof{border:1px solid var(--line);border-radius:10px;padding:10px 13px;overflow-wrap:anywhere;font-size:13px}
+.detail .proof{margin-top:12px}
+.proof>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.proof p{margin-top:6px;color:var(--slate)}
+.proof details{margin-top:6px;color:var(--brand)}
+.proof summary{cursor:pointer}
+.proof img{display:block;max-width:100%;margin:8px auto 0;border-radius:6px}
+.preview{display:flex;align-items:center;gap:12px}
+.preview img{height:84px;max-width:70%;object-fit:contain;border-radius:6px}
+form input[type=file]{padding:7px;font-size:12px}
+form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;border-radius:6px;font:inherit;padding:5px 9px;cursor:pointer}
+.filters{gap:clamp(7px,1vw,20px);position:relative}
+@media(max-width:1120px) and (min-width:881px){
+  .title-wrap{gap:10px}
+  .clock-strip,.clock-strip time{font-size:12px}
+  .btn{padding:8px 12px}
+  .page-actions{gap:7px}
+  .filter{gap:3px;font-size:12px}
+  .filters{gap:7px;padding-inline:15px}
+}
+@media(max-width:880px){
+  .wallet{padding:15px 17px}
+  .wallet strong{font-size:32px}
+  .personal .value small{font-size:11px}
+  .panel-title h2{white-space:nowrap}
+  .page-actions .btn{padding-inline:12px}
+  .wallet>svg{width:98px}
+}
+@media(max-width:720px){
+  .wallet{display:flex;gap:10px;align-items:center;padding:13px 16px}
+  .wallet em{margin-left:auto;align-self:center;padding-bottom:0}
+  .wallet strong{margin-top:0;font-size:28px}
+  .clock-strip .identity{margin-right:0}
+  .clock-strip>svg,.clock-strip .identity .ico{display:none}
+  .page-actions .btn{padding-inline:7px}
+  .personal .value small{display:none}
+  .filter{font-size:12px;gap:4px}
+  .filters{gap:13px}
+  .filter span{display:none}
+  .title-wrap{gap:3px 8px}
+  .clock-strip{flex-wrap:wrap}
+  .panel-title{flex-wrap:wrap;gap:9px}
+  .orders .panel-title{padding-bottom:6px}
+  .orders .panel-title h2{font-size:16px}
+  .detail-top{padding-bottom:10px}
+  .wallet-list>button{gap:6px}
+}
+@media(max-width:420px){
+  .clock-strip{font-size:11px}
+  .clock-strip time{font-size:11px}
+  .filters{gap:10px}
+  .page-actions .btn{font-size:12px}
+  .sort{padding:0 5px}
+  .search input{width:90px}
+  .book-btn span{max-width:72px}
+}
+@media(max-width:360px){
+  .top-tools .sandbox-tag svg{display:none}
+  .filters{gap:6px;justify-content:space-between}
+  .filter{padding-inline:0;font-size:11px}
+  .wallet{gap:6px;padding:12px}
+  .page-actions{gap:6px}
+  .page-actions .btn{padding-inline:4px;gap:3px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div id="root"><main class="startup">正在打开本地积分账本…</main></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="flash" role="status" aria-live="polite"></div>
+<noscript>请启用浏览器的 JavaScript 后打开互助单结算沙盒。</noscript>
+<script>/* 同舟 · 虚拟积分。服务端与本地文件入口使用同一纯业务层。 */
+(function (host, build) {
+  'use strict';
+  const engine = build();
+  if (typeof module !== 'undefined' && module.exports) module.exports = engine;
+  else host.Escrow = engine;
+})(globalThis, function () {
+  'use strict';
+
+  const STATUS = Object.freeze({
+    waiting: '待接单', accepted: '进行中', delivered: '待确认', disputed: '争议中', released: '已放款', refunded: '已退回'
+  });
+  const ACTOR = Object.freeze({ requester: '甲同学', helper: '乙同学', reviewer: '人工复核员', system: '系统', operator: '沙盒管理员' });
+  const ACCOUNT = Object.freeze({ available: '甲 · 可用', frozen: '甲 · 冻结', earned: '乙 · 收款' });
+  const ACTION = Object.freeze({
+    hold: '下单冻结', accept: '接单', deliver: '提交送达', release: '确认放款', expire: '超时退回', dispute: '转人工',
+    ruleRefund: '裁决退回', ruleRelease: '裁决放款', limits: '修改限额', advance: '推进时钟'
+  });
+  const ACTIVE = Object.freeze(['waiting', 'accepted', 'delivered', 'disputed']);
+  const ROLES = {
+    requester: {create:'requester',confirm:'requester',dispute:'requester',new:'operator'},
+    helper: {accept:'helper',deliver:'helper',dispute:'helper'},
+    admin: {limits:'operator',advance:'operator',reset:'operator',new:'operator',resolve:'reviewer'}
+  };
+  // 端和操作人分开验证。只传前两项时，用于判断是否显示操作入口。
+  function canAct(role,op,actor) {
+    return typeof role==='string' && typeof op==='string' && own(ROLES,role) && own(ROLES[role],op) &&
+      (arguments.length<3 || ROLES[role][op]===actor);
+  }
+  const DAY = 86400000, ZONE = 8 * 3600000;
+  const PER_ORDER = 50, PER_DAY = 80, MAX_DAY = 10000;
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const copy = x => structuredClone(x);
+  const id = () => crypto.randomUUID();
+  const equal = (a,b) => Object.keys(ACCOUNT).every(k => a[k] === b[k]);
+  const sum = a => a.available + a.frozen + a.earned;
+  const beijingDay = t => new Date(t + ZONE).toISOString().slice(0,10);
+  const beijingTime = t => new Date(t + ZONE).toISOString().slice(0,19).replace('T',' ');
+  const nextDay = t => Math.floor((t + ZONE) / DAY + 1) * DAY - ZONE;
+  const effectiveTime = (book, wall) => Math.max(book.lastEvent, wall + book.offset);
+  const isBookId = str => typeof str === 'string' && /^(?:demo|lab|b_[a-zA-Z0-9_-]{4,64})$/.test(str);
+  const eventId = seq => 'J' + String(seq).padStart(5,'0');
+  const orderId = seq => 'HZ-' + String(seq).padStart(4,'0');
+  const bad = (code, message) => { const e = new Error(message); e.domain = code; throw e; };
+  function integer(n, min, max, label) {
+    if (!Number.isSafeInteger(n) || n < min || n > max)
+      bad('INVALID', label + '须为 ' + min + ' 至 ' + max + ' 的整数。');
+    return n;
+  }
+  function validText(text, max) {
+    return typeof text==='string' && text.length>0 && text.length<=max && text===text.trim() &&
+      !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(text);
+  }
+  function safeText(input, max, label) {
+    const text = typeof input === 'string' ? input.trim() : '';
+    if (!validText(text,max))
+      bad('INVALID', label + '须为 1 至 ' + max + ' 个字符，不能含控制字符。');
+    return text;
+  }
+  const JPEG = 'data:image/jpeg;base64,';
+  function validPhoto(photo) {
+    if (photo == null) return true;
+    if (typeof photo!=='string' || photo.length>100000 || !photo.startsWith(JPEG)) return false;
+    const data=photo.slice(JPEG.length);
+    if (data.length<16 || data.length%4!==0 || !data.startsWith('/9j/') || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return false;
+    // 检查 JPEG 结束标记，无须在每次核账时解码整张图片。
+    return atob(data.slice(-8)).endsWith('\xff\xd9');
+  }
+  function proof(c, now, label) {
+    const note=safeText(c.note,160,label);
+    const photo=c.photo===''?null:c.photo??null;
+    if (!validPhoto(photo)) bad('INVALID','请上传有效的 JPEG 凭证，图片编码后不得超过 100000 个字符。');
+    return {actor:c.actor,time:now,note,photo};
+  }
+  function makeBook(bookId, title, opening, wall) {
+    if (!isBookId(bookId)) bad('INVALID','账本编号格式不正确。');
+    return {
+      schema: 2, legacyEvents: 0, id: bookId, title: safeText(title, 20, '账本名'), epoch: id(),
+      opened: wall, lastEvent: wall, offset: 0, opening: integer(opening,1,MAX_DAY,'期初积分'),
+      balances: {available: opening, frozen: 0, earned: 0}, limits: {single: PER_ORDER, daily: PER_DAY},
+      orders: [], events: [], requests: []
+    };
+  }
+  function usage(book, now) {
+    const today = beijingDay(now);
+    const used = book.orders.reduce((n, o) =>
+      n + (beijingDay(o.created) === today && o.state !== 'refunded' ? o.amount : 0),0);
+    const remaining = Math.max(0, book.limits.daily - used);
+    return {today, used, remaining, maxNext: Math.min(book.limits.single, remaining, book.balances.available)};
+  }
+  // 余额、状态与凭证在同一个事务副本上写入。积分变动始终成对。
+  function record(book, time, type, actor, order, to, note, transfer = null, extra = {}) {
+    const before = {...book.balances}, lines = [], from = order ? order.state : null;
+    if (transfer) {
+      const [debit,credit] = transfer;
+      for (const [account, delta] of [[debit,-order.amount],[credit,order.amount]]) {
+        const old = book.balances[account], next = old + delta;
+        if (!Number.isSafeInteger(next) || next < 0) bad('INTEGRITY','本次操作会使账户为负，已经拒绝。');
+        book.balances[account] = next;
+        lines.push({account,delta,before:old,after:next});
+      }
+    }
+    if (order) { order.state = to; order.updated = time; }
+    book.lastEvent = time;
+    book.events.push({id:eventId(book.events.length+1), time, type, actor, orderId:order?.id ?? null,
+      from, to, note, before, after:{...book.balances}, lines, ...extra});
+  }
+  function expire(book, now) {
+    const due = book.orders.filter(o => o.state === 'waiting' && now >= o.deadline)
+      .sort((a,b) => a.deadline - b.deadline);
+    for (const o of due) {
+      o.outcome = 'expire';
+      record(book,now,'expire','system',o,'refunded','接单期限已过，未接单，原路全额退回。',['frozen','available']);
+    }
+    return due.map(o => o.id);
+  }
+  function checkRole(c, ...allowed) {
+    if (!allowed.includes(c.actor)) bad('ROLE','该角色没有此操作权限。请检查模拟身份。');
+  }
+  function act(book, c, now) {
+    switch (c.op) {
+      case 'create': {
+        checkRole(c,'requester');
+        const title = safeText(c.title,48,'互助事项');
+        const amount = integer(c.amount,1,MAX_DAY,'跑腿积分');
+        const seconds = integer(c.timeoutSec,1,86400,'接单时限（秒）');
+        const {remaining} = usage(book,now);
+        if (amount > book.limits.single) bad('SINGLE_LIMIT','单笔最多 ' + book.limits.single + ' 积分，未冻结。');
+        if (amount > remaining) bad('DAILY_LIMIT','今日剩余限额 ' + remaining + ' 积分，未冻结。');
+        if (amount > book.balances.available) bad('INSUFFICIENT','甲同学的可用余额只有 ' + book.balances.available + ' 积分，未冻结。');
+        const order = {id:orderId(book.orders.length+1),title,amount,created:now,deadline:now + seconds*1000,
+          updated:now,state:null,acceptedAt:null,delivery:null,dispute:null,outcome:null,decision:null};
+        book.orders.push(order);
+        record(book,now,'hold',c.actor,order,'waiting','下单后立即冻结，等待乙同学接单。',['available','frozen'],
+          {limits:{...book.limits},deadline:order.deadline,title});
+        return {orderId:order.id,message:'已冻结 ' + amount + ' 积分，等待乙同学接单。'};
+      }
+      case 'limits': {
+        checkRole(c,'operator');
+        const single = integer(c.single,1,PER_ORDER,'单笔上限'), daily = integer(c.daily,1,MAX_DAY,'每日上限');
+        if (single === book.limits.single && daily === book.limits.daily) bad('UNCHANGED','限额未改变。');
+        const old = book.limits;
+        book.limits = {single,daily};
+        record(book,now,'limits',c.actor,null,null,'单笔 ' + old.single + ' → ' + single + '，每日 ' + old.daily + ' → ' + daily + '。',null,
+          {previous:old, limits:{...book.limits}});
+        return {message:'新限额已生效，在途订单保持原状。'};
+      }
+      case 'advance': {
+        checkRole(c,'operator');
+        const step = c.seconds === 'tomorrow' ? nextDay(now)-now : 1000 * integer(c.seconds,1,7*86400,'推进秒数');
+        if (book.offset + step > 3660 * DAY) bad('INVALID','该账本的模拟时差已达上限，请新建空白账本。');
+        book.offset += step;
+        record(book,now+step,'advance',c.actor,null,null,'沙盒时钟前进 ' + (step/1000) + ' 秒。',null,{step});
+        const expired = expire(book,now+step);
+        return {expired, message: expired.length ? '已自动退回 ' + expired.length + ' 笔超时未接单积分。' : '时钟已推进，无待接单超时。'};
+      }
+      case 'accept': case 'deliver': case 'confirm': case 'dispute': case 'resolve': break;
+      default: bad('INVALID','未知的操作。');
+    }
+    const order = book.orders.find(o => o.id === c.orderId);
+    if (!order) bad('NOT_FOUND','找不到该互助单，请刷新账本。');
+    if (order.state === 'released' || order.state === 'refunded')
+      bad('CLOSED','该单' + STATUS[order.state] + '。已拦截重复操作，未新增积分流水。');
+    if (order.state === 'disputed' && c.op !== 'resolve')
+      bad('IN_REVIEW','该单已转人工，积分继续冻结。仅复核员可以裁决。');
+    let message;
+    switch (c.op) {
+      case 'accept':
+        checkRole(c,'helper');
+        if (order.state !== 'waiting') bad('STATE','仅待接单可以接单。');
+        order.acceptedAt = now;
+        record(book,now,'accept',c.actor,order,'accepted','乙同学已接单，完成后需提交送达凭证，积分继续冻结。');
+        message = '接单成功，请在完成任务后提交送达凭证。';
+        break;
+      case 'deliver': {
+        checkRole(c,'helper');
+        if (order.state !== 'accepted') bad('STATE','只有进行中的订单可以提交送达凭证。');
+        order.delivery = proof(c,now,'送达说明');
+        record(book,now,'deliver',c.actor,order,'delivered',order.delivery.note,null,{photo:order.delivery.photo});
+        message = '已提交送达凭证，等待甲同学确认收到。';
+        break;
+      }
+      case 'confirm':
+        checkRole(c,'requester');
+        if (order.state !== 'delivered') bad('STATE','乙同学尚未提交送达凭证，不能确认放款。');
+        order.outcome = 'release';
+        record(book,now,'release',c.actor,order,'released','甲同学确认收到，冻结积分转给乙同学。',['frozen','earned']);
+        message = '已确认收到，' + order.amount + ' 积分已转给乙同学。';
+        break;
+      case 'dispute': {
+        checkRole(c,'requester','helper');
+        if (order.state !== 'accepted' && order.state !== 'delivered') bad('STATE','仅进行中或待确认的互助单可以发起争议。');
+        order.dispute = proof(c,now,'争议原因');
+        record(book,now,'dispute',c.actor,order,'disputed',order.dispute.note,null,{photo:order.dispute.photo});
+        message = '争议已转人工。裁决完成前，积分保持冻结。';
+        break;
+      }
+      case 'resolve': {
+        checkRole(c,'reviewer');
+        if (order.state !== 'disputed') bad('STATE','仅处于争议中的互助单可以人工裁决。');
+        if (c.decision !== 'refund' && c.decision !== 'release') bad('INVALID','请选择退回或放款。');
+        const note = safeText(c.note,160,'裁决依据');
+        const refund = c.decision === 'refund';
+        order.decision = {actor:c.actor,note,time:now,decision:c.decision};
+        order.outcome = refund ? 'ruleRefund' : 'ruleRelease';
+        record(book,now,order.outcome,c.actor,order,refund?'refunded':'released',note,
+          ['frozen',refund?'available':'earned']);
+        message = '裁决已记录。' + order.amount + ' 积分已' + (refund?'退回甲同学。':'转给乙同学。');
+        break;
+      }
+    }
+    return {orderId:order.id,message};
+  }
+
+  // 独立重放流水，不信任当前余额或订单状态。核对时也复算当时生效的限额。
+  function audit(book) {
+    const faults = [], fault = s => faults.push(s);
+    const orders = new Map(book.orders.map(o => [o.id,o]));
+    const states = new Map(), last = new Map(), perDay = new Map(), delivered = new Set();
+    const balances = {available:book.opening,frozen:0,earned:0};
+    let transfers = 0, lines = 0, prev = book.opened, offset = 0;
+    let single = PER_ORDER, daily = PER_DAY;
+    const routes = {
+      hold: [null,'waiting','requester','available','frozen'],
+      accept: ['waiting','accepted','helper'],
+      deliver: ['accepted','delivered','helper'],
+      release: ['delivered','released','requester','frozen','earned'],
+      expire: ['waiting','refunded','system','frozen','available'],
+      dispute: [['accepted','delivered'],'disputed','requester|helper'],
+      ruleRefund: ['disputed','refunded','reviewer','frozen','available'],
+      ruleRelease: ['disputed','released','reviewer','frozen','earned']
+    };
+    // 旧版从接单直接放款。仅兼容升级前的历史事件，不补造送达凭证。
+    const legacyEvents = book.schema===1 ? book.events.length : book.legacyEvents;
+    if (![1,2].includes(book.schema) || !Number.isSafeInteger(legacyEvents) || legacyEvents<0 ||
+        legacyEvents>book.events.length) fault('账本版本或历史事件范围异常');
+    if (!Number.isSafeInteger(book.opening) || book.opening<1 || book.opening>MAX_DAY) fault('期初数据异常');
+    if (orders.size !== book.orders.length) fault('存在重复订单编号');
+    for (const [index,e] of book.events.entries()) {
+      const issue = msg => fault(e.id+' '+msg);
+      if (e.id !== eventId(index+1) || !Number.isSafeInteger(e.time) || e.time<prev) issue('编号或时序不连续');
+      prev = e.time;
+      if (!equal(e.before,balances)) issue('期前余额与上笔不符');
+      if (e.type === 'limits' || e.type === 'advance') {
+        if (e.actor !== 'operator' || e.orderId !== null || e.from !== null || e.to !== null || e.lines.length!==0 || !equal(e.after,e.before)) issue('管理操作不应记账');
+        if (e.type === 'limits') {
+          if (e.previous.single !== single || e.previous.daily !== daily) issue('限额变更不连续');
+          single = e.limits.single; daily = e.limits.daily;
+          if (!Number.isSafeInteger(single) || single<1 || single>PER_ORDER || !Number.isSafeInteger(daily) || daily<1 || daily>MAX_DAY) issue('限额越界');
+        } else {
+          if (!Number.isSafeInteger(e.step) || e.step<=0 || e.step > DAY*7) issue('时钟增量无效');
+          offset += e.step;
+        }
+        continue;
+      }
+      const o = orders.get(e.orderId);
+      if (!o || !own(routes,e.type)) { issue('订单引用或事件类型无效'); continue; }
+      const [rule,to,actors,src,dst] = routes[e.type];
+      const legacy = index<legacyEvents;
+      const from = legacy && e.type==='release' ? 'accepted' : rule;
+      const allowed = Array.isArray(from) ? from.includes(e.from) : e.from===from;
+      if (!allowed || e.to !== to || (states.get(o.id)??null) !== e.from || !actors.split('|').includes(e.actor) ||
+          (legacy && e.type==='deliver')) issue('状态转换或操作人异常');
+      states.set(o.id,to); last.set(o.id,e);
+      const day = beijingDay(o.created);
+      if (e.type === 'hold') {
+        if (e.time!==o.created || e.deadline!==o.deadline || !Number.isSafeInteger(o.deadline) || o.deadline<=o.created ||
+          o.deadline-o.created>DAY || e.title!==o.title || o.id!==orderId(states.size)) issue('冻结凭证与订单不符');
+        const used = (perDay.get(day)??0)+o.amount;
+        if (!Number.isSafeInteger(o.amount) || o.amount<1 || o.amount>single || used>daily || e.limits.single!==single || e.limits.daily!==daily) issue('冻结时超出限额');
+        perDay.set(day,used);
+      }
+      if (e.type === 'accept' && (e.time!==o.acceptedAt || e.time>=o.deadline)) issue('接单已超过期限');
+      if (e.type === 'expire' && e.time<o.deadline) issue('未到期提前退款');
+      if (e.type === 'deliver' || e.type === 'dispute') {
+        const receipt = e.type==='deliver' ? o.delivery : o.dispute;
+        if (e.type==='deliver') delivered.add(o.id);
+        if (!receipt || e.time!==receipt.time || e.actor!==receipt.actor || e.note!==receipt.note ||
+            !validText(e.note,160) || e.photo!==receipt.photo || !validPhoto(e.photo)) issue(ACTION[e.type]+'凭证与订单不符');
+      }
+      if ((e.type==='ruleRefund'||e.type==='ruleRelease') && (e.time!==o.decision?.time || e.actor!==o.decision?.actor || e.note!==o.decision?.note ||
+          o.decision?.decision!==(to==='refunded'?'refund':'release') || !e.note)) issue('裁决记录不符');
+      if (to === 'refunded') perDay.set(day,(perDay.get(day)??0)-o.amount);
+      if (src) {
+        ++transfers;
+        if (e.lines.length!==2) issue('缺少成对分录');
+        for (const [i,key,delta] of [[0,src,-o.amount],[1,dst,o.amount]]) {
+          const ln = e.lines[i];
+          if (ln?.account!==key || ln?.delta!==delta || ln?.before!==balances[key] || ln?.after!==balances[key]+delta) issue('分录方向、变动或余额错误');
+          balances[key] += delta;
+          if (balances[key]<0) issue('账户出现负数');
+        }
+      } else if (e.lines.length) issue('非积分操作不应产生分录');
+      lines += e.lines.length;
+      if (!equal(e.after,balances) || sum(e.after)!==book.opening) issue('期末余额异常');
+    }
+    if (book.lastEvent!==prev || book.offset!==offset || single!==book.limits.single || daily!==book.limits.daily) fault('账本时钟或限额记录不连续');
+    let outstanding=0, released=0, returned=0, holds=0;
+    for (const o of book.orders) {
+      const e = last.get(o.id);
+      if (!e || o.state!==states.get(o.id) || o.updated!==e.time || o.outcome!==(ACTIVE.includes(o.state)?null:e.type)) fault(o.id+' 当前状态与记录不符');
+      if ((o.state==='waiting'||o.outcome==='expire') !== (o.acceptedAt===null) ||
+          Boolean(o.delivery) !== delivered.has(o.id) ||
+          Boolean(o.dispute) !== (o.state==='disputed'||Boolean(o.decision)) ||
+          Boolean(o.decision) !== ['ruleRefund','ruleRelease'].includes(o.outcome)) fault(o.id+' 业务信息缺失或冗余');
+      if (ACTIVE.includes(o.state)) { outstanding+=o.amount; holds++; }
+      if (o.state === 'released') released+=o.amount;
+      if (o.state === 'refunded') returned+=o.amount;
+    }
+    if (!equal(balances,book.balances)) fault('流水重放后余额不符');
+    if (outstanding!==book.balances.frozen || released!==book.balances.earned) fault('在途冻结或乙方收款不符');
+    const total = sum(book.balances), difference = total - book.opening;
+    if (difference) fault('积分总额不守恒');
+    return {ok:!faults.length, faults, total, difference, holds, outstanding, released, returned, transfers, lines, checked:book.orders.length, replay:balances};
+  }
+  function example(wall) {
+    const book = makeBook('demo','示例账本',100,wall-3600000);
+    function at(minute, op, actor, fields) {
+      return act(book,{op,actor,...fields},wall+minute*60000).orderId;
+    }
+    function order(minute,title,amount,timeoutSec=1800) {
+      return at(minute,'create','requester',{title,amount,timeoutSec});
+    }
+    function accept(minute,orderId) { at(minute,'accept','helper',{orderId}); }
+    function deliver(minute,orderId,note) { at(minute,'deliver','helper',{orderId,note}); }
+    function confirm(minute,orderId) { at(minute,'confirm','requester',{orderId}); }
+    const a = order(-56,'代取图书馆预约书',12);
+    accept(-55,a); deliver(-51,a,'预约书已当面交给甲同学。'); confirm(-49,a);
+    order(-45,'带一份食堂午餐',8,300);
+    expire(book,wall-40*60000);
+    const b = order(-36,'代领社团活动物料',16);
+    accept(-34,b); deliver(-30,b,'活动物料已放到社团活动室门口。');
+    at(-28,'dispute','requester',{orderId:b,note:'清单有两袋物料，实际只收到一袋，请核对交接记录。'});
+    const c = order(-25,'送还羽毛球拍',6);
+    accept(-24,c); deliver(-16,c,'羽毛球拍已交给体育馆前台，请凭借用登记取回。');
+    const d = order(-12,'代取自习室打印资料',10);
+    accept(-10,d);
+    order(-3,'从驿站带回快递',14,1800);
+    return book;
+  }
+  function fingerprint(c) { return JSON.stringify(Object.keys(c).sort().filter(k=>k!=='requestId').map(k=>[k,c[k]])); }
+  function publicView(book, now, result) {
+    const {requests,...snapshot} = book;
+    return {result, book:snapshot, now, usage:usage(book,now), audit:audit(book)};
+  }
+  // 调用方保证在同一个 SQLite / IndexedDB 写事务内读取、运行、保存。
+  function dispatch(original, key, command, wall=Date.now()) {
+    let book = original, changed = false, result;
+    if (!isBookId(key)) return {book:null,changed:false,view:{result:{ok:false,code:'INVALID',message:'账本编号无效。'}}};
+    try {
+      if (!book && key==='demo') {book=example(wall); changed=true;}
+      if (!book && key==='lab') {book=makeBook('lab','练习账本',100,wall); changed=true;}
+      if (command && own(command,'role') && !canAct(command.role,command.op,command.actor))
+        bad('ROLE','当前端没有此操作权限。');
+      if (command?.op==='new') {
+        if (!key.startsWith('b_') || book) bad('EXISTS','已有相同编号的账本，请更换编号。');
+        checkRole(command,'operator');
+        book=makeBook(key,command.title,command.opening,wall);
+        changed=true;
+        result={ok:true,code:'CREATED',message:'已建立独立空白账本。'};
+      }
+      if (!book) bad('NOT_FOUND','没有此账本，请从列表中选择。');
+      if (book.id!==key) bad('INTEGRITY','账本编号不一致。');
+      const baseline = audit(book);
+      if (!baseline.ok) bad('INTEGRITY','流水核查失败，已停止写入。' + baseline.faults[0]);
+      if (book.schema===1) {
+        book={...book,schema:2,legacyEvents:book.events.length};
+        changed=true;
+      }
+      const originalNow = effectiveTime(book,wall);
+      const expired = expire(book,originalNow);
+      if (expired.length) changed=true;
+      if (!result && !command) result={ok:true,code:'OK',expired,message:expired.length?'已自动退回超时订单。':''};
+      if (!result) {
+        const c=command;
+        if (c.epoch!==book.epoch) bad('STALE','账本版本已变化，请核对最新状态后再操作。');
+        if (typeof c.requestId!=='string' || !/^[a-zA-Z0-9_-]{1,96}$/.test(c.requestId)) bad('INVALID','缺少有效的操作编号。');
+        const previous = book.requests.find(r=>r.id===c.requestId);
+        if (previous) {
+          if (previous.fingerprint!==fingerprint(c)) bad('CONFLICT','同一操作编号不可用于不同请求。');
+          result = {...previous.result,code:'REPLAY',replayed:true,message:'已处理过此请求，未再次执行。'};
+        } else if (c.op==='reset') {
+          checkRole(c,'operator');
+          if (key!=='demo' || c.confirm!=='RESET_DEMO') bad('FORBIDDEN','仅示例账本允许确认后恢复。');
+          if (c.version!==undefined && c.version!==book.events.length) bad('STALE','示例账本刚刚更新，请核对后再恢复。');
+          book=example(wall); changed=true;
+          result={ok:true,code:'RESET',message:'示例账本已恢复，其他账本不受影响。'};
+        } else {
+          const draft = copy(book);
+          if (c.version!==undefined && c.version!==draft.events.length) bad('STALE','操作前账本已更新，请核对后再试。');
+          const action=act(draft,c,originalNow);
+          const check=audit(draft);
+          if (!check.ok) bad('INTEGRITY','核对失败，本次操作已回滚。' + check.faults[0]);
+          result={ok:true,code:'OK',...action,expired:expired.concat(action.expired??[])};
+          draft.requests.push({id:c.requestId,fingerprint:fingerprint(c),result});
+          book=draft; changed=true;
+        }
+      }
+    } catch(e) {
+      if (!e.domain) throw e;
+      result={ok:false,code:e.domain,message:e.message};
+    }
+    const view=book ? publicView(book,effectiveTime(book,wall),result) : {result};
+    return {book,changed,view};
+  }
+  function summary(book) {
+    return {id:book.id,title:book.title,opened:book.opened,opening:book.opening,count:book.orders.length};
+  }
+  return Object.freeze({STATUS,ACTOR,ACCOUNT,ACTION,ACTIVE,PER_ORDER,PER_DAY,MAX_DAY,dispatch,audit,usage,
+    beijingDay,beijingTime,nextDay,summary,isBookId,canAct});
+});
+
+;
+'use strict';
+const Store = (() => {
+  const local = location.protocol==='file:';
+  const E=window.Escrow;
+  let ready, versionCheck;
+  function open() {
+    if (!ready) ready = new Promise((resolve,reject)=>{
+      const request = indexedDB.open('tongzhou13-v1:'+location.pathname,1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('books',{keyPath:'id'});
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{request.result.onversionchange=()=>request.result.close();resolve(request.result);};
+      request.onblocked=()=>reject(new Error('请关闭旧版本标签页后再试。'));
+    });
+    return ready;
+  }
+  async function fileRun(book,command) {
+    const db=await open();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('books','readwrite');
+      const rows=tx.objectStore('books');
+      let view;
+      const req=rows.get(book);
+      req.onsuccess=()=>{
+        try {
+          const result=E.dispatch(req.result,book,command);
+          if (result.changed) rows.put(result.book);
+          view=result.view;
+        } catch(e) { tx.abort(); reject(e); }
+      };
+      tx.oncomplete=()=>resolve(view);
+      tx.onabort=()=>reject(tx.error || new Error('未能保存本地账本。'));
+    });
+  }
+  async function request(path,body) {
+    const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8000),
+      ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+    const data=await response.json();
+    if (response.status>=500) throw new Error(data?.result?.message||'本机服务异常。');
+    return data;
+  }
+  async function books() {
+    if (!local) return (await request('/api/books')).books;
+    const db=await open();
+    await fileRun('demo',null);
+    await fileRun('lab',null);
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction('books').objectStore('books').getAll();
+      req.onsuccess=()=>resolve(req.result.map(E.summary));
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function run(book,command=null) {
+    if (command && !E.canAct(command.role,command.op,command.actor))
+      return {result:{ok:false,code:'ROLE',message:'该端无权执行此操作。'}};
+    if (local) return fileRun(book,command);
+    if (!versionCheck) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
+    if ((await versionCheck).version!=='2.0.0') {
+      versionCheck=null;
+      return {result:{code:'OLD',message:'当前窗口连接的是旧版服务，请重新运行「启动沙盒.cmd」并使用新地址。'}};
+    }
+    return command ? request('/api/act',{book,command}) : request('/api/state?book='+encodeURIComponent(book));
+  }
+  return Object.freeze({local,books,run});
+})();
+
+;
+'use strict';
+const art = {
+  windows:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 8h18"/>',
+  out:'<path d="M13 4h7v7m-9 2 9-9M9 5H5a1 1 0 0 0-1 1v13h14v-4"/>',
+  desk:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.7"/>',
+  ledger:'<path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 3v18m4-13h3m-3 4h3"/>',
+  sliders:'<path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h6m4 0h8"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>',
+  add:'<path d="M5 12h14M12 5v14"/>',
+  down:'<path d="m6 9 6 6 6-6"/>', right:'<path d="m9 5 7 7-7 7"/>', left:'<path d="m15 5-7 7 7 7"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  timer:'<path d="M10 2h4m-2 0v3m6 2 2-2M12 14l3-4"/><circle cx="12" cy="14" r="8"/>',
+  skip:'<path d="M3 5v14l9-7zM13 5v14l9-7z"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  checked:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2"/>',
+  shield:'<path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5z"/><path d="m8.5 11 2.5 2.5 5-5"/>',
+  book:'<path d="M5 20V5q0-2 2-2h12v14H7q-2 0-2 2t2 2h12m-1-4v4M9 8h6"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V8a5 5 0 0 1 10 0v2m-5 5v2"/>',
+  wallet:'<path d="M19 8V5a1 1 0 0 0-1-1H6Q3 4 3 7v10q0 3 3 3h13a2 2 0 0 0 2-2v-2M4 8h15a2 2 0 0 1 2 2v2"/><rect x="14" y="12" width="7" height="4" rx="1"/>',
+  receive:'<path d="M12 3v11m-4-4 4 4 4-4M4 14v4q0 2 2 2h12q2 0 2-2v-4"/>',
+  refresh:'<path d="M3 4v6h6m12 10v-6h-6M4 10a8.5 8.5 0 0 1 16-2M4 16a8.5 8.5 0 0 0 16-2"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.8"/>',
+  flag:'<path d="M5 21V4q3-2 7 0t7 0v10q-3 2-7 0t-7 0"/>',
+  message:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4Z"/><path d="M8 11h8m-8 4h5"/>',
+  document:'<path d="M6 2h8l5 5v14H6a1 1 0 0 1-1-1V3zM14 2v6h5M9 12h6m-6 4h6"/>',
+  blank:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 12h6m-6 4h3"/>',
+  warning:'<path d="M12 3 2 21h20zM12 9v5m0 3v.3"/>',
+  person:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-1a7 5 0 0 1 14 0v1"/>',
+  sort:'<path d="M7 4v16m-4-4 4 4 4-4m1-11h9m-9 5h6m-6 5h3"/>',
+  step:'<path d="m5 7 5 5-5 5m8-10 5 5-5 5"/>',
+  list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
+};
+function icon(name,size=18) {
+  return '<svg aria-hidden="true" class="ico" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+art[name]+'</svg>';
+}
+const logo = '<svg aria-hidden="true" width="39" height="39" viewBox="0 0 48 48" fill="none"><path fill="#88E4C6" d="M22 4 7 25h15z"/><path fill="#FAFCFF" d="M26 9 41 25H26z"/><path fill="#38C5A8" d="M3 29h42l-8 10H11z"/><path fill="#72E3C9" d="M3 29h19l7 10H11z"/></svg>';
+
+;
+'use strict';
+// 宽屏和窄屏共用状态含义，分开布局以免小屏横向滚动。
+function drawSettlement(compact) {
+  const prefix=compact?'compact-flow':'flow';
+  const colors={
+    draft:['#F5F8FA','#B5C7CF','#314D5C'], waiting:['#FFF7E8','#E9BF6F','#986113'],
+    accepted:['#EAF7FA','#8DCAD4','#176379'], delivered:['#EEF4FF','#A5C3F1','#29589C'],
+    released:['#E5F8F0','#81CFBA','#087659'], refunded:['#F2F5F8','#B0C3CD','#3D5767'],
+    disputed:['#FFF0EA','#EFB59C','#AF4E29']
+  };
+  const nodes={
+    draft:['下单前','校验余额和限额'], waiting:['待接单','甲的积分已冻结'],
+    accepted:['进行中','乙正在执行任务'], delivered:['待确认','甲核对送达凭证'],
+    released:['已放款','积分转给乙'], refunded:['已退回','积分退还甲'],
+    disputed:['争议中','管理端复核，继续冻结']
+  };
+  const w=compact?136:128, h=compact?64:86, labelSize=compact?12.5:15;
+  function label(x,y,title,size=labelSize,color='#344E61',weight=500) {
+    return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${weight}">${title}</text>`;
+  }
+  function node(x,y,state,width=w,height=h) {
+    const [bg,stroke,color]=colors[state], [title,detail]=nodes[state];
+    const middle=width/2;
+    let copy=label(middle,compact?26:36,title,compact?17:21,color,700)+label(middle,compact?48:63,detail);
+    if (compact && state==='disputed') {
+      copy=label(middle,46,title,17,color,700)+label(middle,78,'甲、乙均可发起')+
+        label(middle,102,'积分继续冻结')+label(middle,126,'由管理端复核');
+    }
+    return `<g transform="translate(${x} ${y})"><rect width="${width}" height="${height}" rx="${compact?9:12}" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>${copy}</g>`;
+  }
+  function edge(path,x,y,action,dashed=false) {
+    return `<path d="${path}" fill="none" stroke="#657D8D" stroke-width="${compact?1.6:1.8}"${dashed?' stroke-dasharray="5 5"':''} marker-end="url(#${prefix}-arrow)"/>`+label(x,y,action);
+  }
+  const content=compact?
+    node(5,5,'draft')+node(5,112,'waiting')+node(5,219,'accepted')+
+    node(5,326,'delivered')+node(5,433,'released')+
+    node(217,112,'refunded')+node(217,219,'disputed',136,171)+
+    edge('M73 69V108',110,95,'甲下单')+edge('M73 176V215',110,202,'乙接单')+
+    edge('M73 283V322',118,309,'乙提交凭证')+edge('M73 390V429',118,416,'甲确认收到')+
+    edge('M141 37H213',179,25,'校验失败',true)+label(285,33,'不创建订单')+label(285,54,'不冻结积分')+
+    edge('M141 144H213',179,132,'到期未接')+
+    edge('M141 251H213',179,239,'发起争议')+edge('M141 358H213',179,346,'发起争议')+
+    edge('M285 219V180',248,202,'裁决退回')+
+    edge('M285 390V454Q285 465 274 465H145',214,453,'裁决放款')
+    :
+    node(6,18,'draft')+node(206,18,'waiting')+node(406,18,'accepted')+
+    node(606,18,'delivered')+node(806,18,'released')+
+    node(206,228,'refunded')+node(478,228,'disputed',184)+
+    edge('M134 61H202',170,46,'甲下单')+edge('M334 61H402',370,46,'乙接单')+
+    edge('M534 61H602',570,46,'乙提交')+label(570,87,'送达凭证')+
+    edge('M734 61H802',770,46,'甲确认')+label(770,87,'已收到')+
+    edge('M70 104V224',116,172,'校验失败',true)+
+    label(70,264,'不创建订单',16,'#526A77')+label(70,291,'不冻结积分',16,'#526A77')+
+    edge('M270 104V224',332,172,'到期无人接单')+
+    '<path d="M470 104V138Q470 150 482 150H658Q670 150 670 138V104" fill="none" stroke="#657D8D" stroke-width="1.8"/>'+
+    edge('M570 150V224',649,194,'任一方发起争议')+
+    edge('M478 271H338',406,255,'裁决退回')+
+    edge('M662 271H858Q870 271 870 259V108',766,255,'裁决放款');
+  const arrowSize=compact?8:10;
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" viewBox="0 0 ${compact?'358 502':'940 335'}" class="${compact?'flow-compact':'flow'}">
+    <title id="${prefix}-title">发单端、接单端和管理端的互助单结算流程</title>
+    <desc id="${prefix}-desc">甲下单后冻结积分。到期未接单自动退回。乙接单后提交送达凭证，甲确认收到后放款。进行中和待确认时双方均可发起争议，由管理端裁决退回或放款。</desc>
+    <defs><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="${arrowSize}" markerHeight="${arrowSize}" orient="auto"><path fill="#657D8D" d="M0 0 10 5 0 10z"/></marker></defs>
+    <g text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, sans-serif">${content}</g>
+  </svg>`;
+}
+function stateDiagram() {return drawSettlement(false);}
+function compactDiagram() {return drawSettlement(true);}
+if (typeof module!=='undefined' && module.exports) module.exports=stateDiagram;
+
+;
+'use strict';
+const E=window.Escrow;
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const escapeText=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v).toLocaleString('en-US');
+const stamp=t=>E.beijingTime(t).slice(5);
+const hours=t=>E.beijingTime(t).slice(11);
+const amount=n=>`<b class="amt">${num(n)}</b> 积分`;
+const stateTag=state=>`<span class="status ${state}">${E.STATUS[state]}</span>`;
+const pill=(text,cls='')=>`<span class="pill ${cls}">${text}</span>`;
+const signed=n=>n>0?'+'+num(n):num(n);
+const secText=seconds=>{
+  const n=Math.max(0,Math.ceil(seconds));
+  return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(i=>String(i).padStart(2,'0')).join(':');
+};
+const shortDay=t=>E.beijingTime(t).slice(5,10).replace('-','/');
+const timeOnly=t=>E.beijingTime(t).slice(11);
+const kind={hold:'lock',accept:'check',deliver:'document',release:'checked',expire:'refresh',dispute:'flag',ruleRefund:'refresh',ruleRelease:'shield',limits:'sliders',advance:'clock'};
+const roles={
+  requester:['发单端','甲同学','我的互助单','blank'],
+  helper:['接单端','乙同学','接单大厅','receive'],
+  admin:['管理端','复核员','订单管理','shield']
+};
+const roleParam=new URLSearchParams(location.search).get('role');
+const role=Object.hasOwn(roles,roleParam)?roleParam:'requester';
+const admin=role==='admin', requester=role==='requester', helper=role==='helper';
+document.title=roles[role][0]+' · 同舟互助担保';
+document.body.dataset.role=role;
+function roleLink(id,bookId,orderId) {
+  const url=new URL(location.href);
+  url.search='';url.searchParams.set('role',id);
+  if (orderId) url.searchParams.set('order',orderId);
+  url.hash=bookId;
+  return escapeText(url.href);
+}
+function otherWindows(v,u) {
+  return dialogHeader('多窗演示','点选另一端，在新窗口打开同一账本。可将两个窗口并排查看。')+
+    `<section class="launch"><p>当前账本 <b>${escapeText(v.book.title)}</b></p>
+     ${Object.entries(roles).filter(([id])=>id!==role).map(([id,[name,user,title,i]])=>`<a class="book-item" href="${roleLink(id,v.book.id,u.selected)}" target="_blank" rel="noopener" data-window="${id}">${icon(i,23)}<div><b>打开${name}</b><small>${user} · ${title}</small></div>${icon('out',18)}</a>`).join('')}
+     <small>各端自动同步当前账本。切换账本只影响当前窗口。${Store.local?'离线模式下请使用同一个浏览器和同一份文件。':''}</small></section>`;
+}
+const methods={expire:'超时自动退回',release:'甲确认收到后放款',ruleRefund:'人工裁决退回',ruleRelease:'人工裁决放款'};
+function header(v,u) {
+  const b=v.book, clock=u.now();
+  const link=(id,label,i)=>`<button class="btn secondary" data-action="nav" data-id="${id}">${icon(i,17)}${label}</button>`;
+  const addBook=`<button class="btn secondary" data-action="newbook">${icon('blank')}新建空账本</button>`;
+  const actions={
+    requester:addBook+`<button class="btn primary" data-action="create">${icon('add',19)}新建互助单</button>`,
+    helper:`<button class="btn secondary" data-action="filter" data-id="accepted">${icon('list')}进行中任务</button><button class="btn primary" data-action="filter" data-id="waiting">${icon('receive')}查看待接单</button>`,
+    admin:link('rules','限额与规则','sliders')+link('ledger','流水对账','ledger')
+  };
+  return `<header class="top"><div class="wrap top-inner">
+    <div class="brand">${logo}<div>同舟</div><span class="brand-sub">互助担保</span></div>
+    <nav aria-label="切换演示端">${Object.entries(roles).map(([id,[name,,,i]])=>`<a href="${roleLink(id,b.id,u.selected)}" class="nav ${id===role?'active':''}" data-role-link="${id}" ${id===role?'aria-current="page"':''}>${icon(i,17)}${name}</a>`).join('')}</nav>
+    <div class="top-tools"><button class="sandbox-tag" data-action="windows">${icon('windows',17)}多窗演示</button><button class="book-btn" data-action="books" title="选择账本">${icon('book',18)}<span>${escapeText(b.title)}</span>${icon('down',14)}</button></div>
+  </div></header>
+  <main id="main" class="wrap">
+  <section class="page-title">
+   <div class="title-wrap"><h1>${({desk:roles[role][2],ledger:'流水对账',rules:'限额与规则',wallet:requester?'支出明细':'收入明细'})[u.page]}</h1>
+    <div class="clock-strip"><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
+   </div>
+   <div class="actions page-actions">${u.page==='desk'?actions[role]:link('desk','返回'+roles[role][2],'left')+(u.page==='ledger'?`<button class="btn primary" data-action="export" ${!b.events.some(e=>e.lines.length)?'disabled':''}>${icon('download',17)}导出流水 CSV</button>`:'')}</div>
+  </section>
+  <div id="connection" role="alert" hidden></div>
+  ${!v.audit.ok?`<div class="alert error">${icon('warning')}账目核查未通过，已停止写入。${escapeText(v.audit.faults.slice(0,3).join(' · '))}</div>`:''}`;
+}
+function personal(v) {
+  const {book:b,usage}=v, orders=b.orders;
+  const count=state=>orders.filter(o=>o.state===state).length;
+  const pending=orders.reduce((total,o)=>total+(['accepted','delivered','disputed'].includes(o.state)?o.amount:0),0);
+  const cards=requester?[
+    ['active','担保冻结',b.balances.frozen,'积分',`今日还可下单 ${num(usage.remaining)} 积分`],
+    ['delivered','待我确认',count('delivered'),'笔','核对送达凭证'],
+    ['released','累计支出',b.balances.earned,'积分',`已结算 ${count('released')} 笔`]
+  ]:[
+    ['waiting','可接任务',count('waiting'),'笔','在接单时限内领取'],
+    ['accepted','进行中',count('accepted'),'笔','完成后提交送达'],
+    ['pending','待结算',pending,'积分',`待确认 ${count('delivered')} 笔 · 争议 ${count('disputed')} 笔`]
+  ];
+  return `<section class="metrics personal" aria-label="我的积分">
+   <button class="total wallet" data-action="nav" data-id="wallet">
+    <span>${icon('wallet',19)}${requester?'可用积分':'累计收入'}</span><strong class="amt" data-balance="${requester?'available':'earned'}">${num(requester?b.balances.available:b.balances.earned)}</strong>
+    <em>${requester?'支出':'收入'}明细 ${icon('arrow',15)}</em>
+    <svg viewBox="0 0 140 92" aria-hidden="true"><path d="M62 14 26 62H62Z M68 22 103 62H68Z M16 67H117L99 82H34Z" fill="currentColor"/><path d="M0 90Q35 75 70 87T140 82" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+   </button>
+   <div class="values panel">${cards.map(([state,label,n,unit,tip])=>`<button class="value ${state==='active'||state==='pending'?'frozen':state==='delivered'||state==='accepted'?'earned':'normal'}" data-action="filter" data-id="${state}"><div class="value-label"><i></i>${label}</div><strong class="amt" data-stat="${state}">${num(n)} <em>${unit}</em></strong><small>${tip}</small></button>`).join('')}</div>
+  </section>`;
+}
+function wallet(v) {
+  const {book:b}=v;
+  const rows=b.events.filter(e=>e.lines.some(l=>l.account==='earned')).toReversed();
+  return `<section class="panel wallet-list"><div class="panel-title"><h2>累计${requester?'支出':'收入'} ${num(b.balances.earned)} 积分</h2><span>共 ${rows.length} 笔</span></div>
+   ${rows.map(e=>{
+     const o=b.orders.find(o=>o.id===e.orderId);
+     return `<button data-action="go-order" data-id="${o.id}"><div><b>${escapeText(o.title)}</b><small>${o.id} · ${stamp(e.time)} · ${methods[o.outcome]}</small></div><strong class="amt ${requester?'minus':'plus'}">${signed(requester?-o.amount:o.amount)} 积分</strong>${icon('right',16)}</button>`;
+   }).join('')||empty('还没有结算记录','放款后的订单会显示在这里。','nav','返回'+roles[role][2],'desk')}</section>`;
+}
+function footer() {
+  return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'本地文件 · 当前浏览器独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
+}
+function gauge(b) {
+  const parts=[['#77DFC0',b.balances.available],['#F6C678',b.balances.frozen],['#83AEF3',b.balances.earned]];
+  let consumed=0;
+  const rings=parts.map(([color,count])=>{
+    const fraction=100*count/b.opening;
+    const d=`<circle cx="50" cy="50" r="42" pathLength="100" stroke="${color}" stroke-width="9" fill="none" stroke-dasharray="${fraction} ${100-fraction}" stroke-dashoffset="${-consumed}"/>`;
+    consumed+=fraction;return d;
+  }).join('');
+  return `<div class="gauge"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)">${rings}</g></svg><div><b class="amt ${b.opening>999?'small':''}">${num(Object.values(b.balances).reduce((a,b)=>a+b,0))}</b><small>总积分</small></div></div>`;
+}
+function metrics(v) {
+  const {book:b,audit:a,usage}=v;
+  const items=[
+    ['available','甲同学可用',b.balances.available,`今日余量 <b>${num(usage.remaining)}</b> / ${num(b.limits.daily)}`],
+    ['frozen','担保冻结',b.balances.frozen,`在途 <b>${a.holds}</b> · 争议 ${b.orders.filter(o=>o.state==='disputed').length}`],
+    ['earned','乙同学收款',b.balances.earned,`已放款 <b>${b.orders.filter(o=>o.state==='released').length}</b> 笔`]
+  ];
+  return `<section class="metrics" aria-label="积分分布">
+    <button class="total" data-action="nav" data-id="ledger">
+     ${gauge(b)}<div class="total-copy"><strong>${icon(a.ok?'checked':'warning',18)}${a.ok?'账目平衡':'账目异常'}</strong>
+       <span>较期初差额 ${signed(a.difference)}</span><em>查看对账 ${icon('arrow',15)}</em></div>
+    </button>
+    <div class="values panel">${items.map(([id,label,n,tip])=>`<div class="value ${id}"><div class="value-label"><i></i>${label}</div><strong class="amt" data-balance="${id}">${num(n)}</strong><small>${tip}</small></div>`).join('')}</div>
+  </section>`;
+}
+function orderRows(v,u) {
+  const list=v.book.orders;
+  const key=u.query.trim().toLowerCase();
+  const options=[['all','全部'],['waiting','待接单'],['accepted','进行中'],['delivered','待确认'],['disputed','争议中'],['closed','已结束']];
+  if (!options.some(([k])=>k===u.filter)) options.splice(1,0,[u.filter,({pending:'待结算',active:'担保冻结',released:'已放款'})[u.filter]]);
+  const matches=(o,k)=>k==='all'||(k==='closed'?!E.ACTIVE.includes(o.state):k==='active'?E.ACTIVE.includes(o.state):
+    k==='pending'?['accepted','delivered','disputed'].includes(o.state):o.state===k);
+  const hit=list.filter(o=>(o.title+' '+o.id).toLowerCase().includes(key));
+  const shown=hit.filter(o=>matches(o,u.filter)).sort((a,b)=>u.sort==='updated'?b.updated-a.updated||b.created-a.created:b.created-a.created);
+  const pages=Math.max(1,Math.ceil(shown.length/8));
+  u.index=Math.min(u.index,pages-1);
+  const page=shown.slice(8*u.index,8*u.index+8);
+  if (!page.some(o=>o.id===u.selected)) u.selected=(page.find(o=>o.state===(admin?'disputed':helper?'waiting':'delivered'))||page[0])?.id??null;
+  const chosen=page.find(o=>o.id===u.selected);
+  const filters=options.map(([id,label])=>`<button class="filter ${id===u.filter?'current':''}" data-action="filter" data-id="${id}" aria-pressed="${id===u.filter}">${label}<span>${hit.filter(o=>matches(o,id)).length}</span></button>`).join('');
+  const rows=page.map(o=>`<button class="order-row ${u.selected===o.id?'selected':''}" data-action="select" data-id="${o.id}" aria-pressed="${u.selected===o.id}">
+    <div class="item-title"><strong title="${escapeText(o.title)}">${escapeText(o.title)}</strong><span>${o.id}</span></div>
+    <b class="fee amt">${num(o.amount)}</b><div>${stateTag(o.state)}</div>
+    <div class="order-time"><span>${shortDay(o.updated)}　${hours(o.updated)}</span><small>${o.state==='waiting'?'等待接单':o.state==='accepted'?'等待送达':o.state==='delivered'?'等待确认':o.state==='disputed'?'已转人工':methods[o.outcome]}</small></div>
+    ${icon('right',14)}
+  </button>`).join('');
+  return `<div class="workspace">
+    <section class="panel orders"><div class="panel-title"><h2>${admin?'全部订单':helper?'任务列表':'发单记录'}</h2>
+      <div class="search"><label>${icon('search',16)}<input id="query" type="search" autocomplete="off" maxlength="60" placeholder="搜索事项或单号" aria-label="搜索事项或单号" value="${escapeText(u.query)}"></label>
+      <button class="sort" title="切换排序" data-action="sort">${icon('sort',16)}${u.sort==='updated'?'最近更新':'最新创建'}</button></div></div>
+      <div class="filters">${filters}</div>
+      ${rows?`<div class="columns"><span>互助事项 / 单号</span><span class="fee">积分</span><span>结算状态</span><span class="order-time">更新时间</span><span></span></div>${rows}`:
+        list.length?empty('没有匹配的订单','试试其他关键词或清除筛选。','clear','清除筛选'):
+          requester?empty('从第一笔互助单开始','填写互助事项、跑腿积分与接单时限。','create','新建互助单'):
+          empty('当前账本暂无订单','发单端发布后，订单会自动出现在这里。','windows','多窗演示')}
+      ${pages>1?`<div class="pagination">共 ${shown.length} 笔 <button data-action="prev" class="btn mini" ${u.index===0?'disabled':''}>上一页</button>${u.index+1} / ${pages}<button data-action="next" class="btn mini" ${u.index>=pages-1?'disabled':''}>下一页</button></div>`:''}
+    </section>
+    <aside id="detail" class="panel detail" tabindex="-1">${chosen?orderDetail(v,u,chosen):`<h2>订单详情</h2>${empty('未选择互助单','选择一笔订单，查看积分变动与处理过程。',admin?'nav':'windows',admin?'查看结算规则':'多窗演示','rules')}`}</aside>
+  </div>`;
+}
+function empty(title,sub,action,label,id='') {
+  return `<div class="empty">${icon('document',34)}<strong>${title}</strong><p>${sub}</p>${action?`<button data-action="${action}" data-id="${id}" class="btn secondary">${label}</button>`:''}</div>`;
+}
+function proof(item,title) {
+  if (!item) return '';
+  return `<div class="proof"><div><b>${title}</b><small>${E.ACTOR[item.actor]} · ${stamp(item.time)}</small></div>
+    <p>${escapeText(item.note)}</p>${item.photo?`<details><summary>查看照片</summary><img alt="${title}照片" src="${escapeText(item.photo)}"></details>`:''}</div>`;
+}
+function attach() {
+  return `<label>附加照片（选填）<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>仅用模拟素材，支持 JPG、PNG、WebP，最大 10 MB。照片会压缩后随账本在本机保存。</small></label>
+    <div id="preview" class="preview" hidden><img alt="已选照片"><button type="button" class="textbtn" data-action="remove-photo">移除照片</button></div>`;
+}
+function orderDetail(v,u,o) {
+  const events=v.book.events.filter(e=>e.orderId===o.id);
+  const money=events.filter(e=>e.lines.length).at(-1);
+  const pending=o.state==='waiting';
+  const btn=(action,label,cls='primary',i='')=>`<button data-action="${action}" data-id="${o.id}" class="btn ${cls}">${i?icon(i,16):''}${label}</button>`;
+  const dispute=btn('dispute','发起争议','secondary','flag');
+  const controls={
+    requester:{accepted:dispute,delivered:btn('confirm','确认收到并放款','primary','check')+dispute,
+      disputed:btn('check-lock','验证冻结','secondary','lock'),released:btn('repeat','验证重复确认','secondary','refresh'),refunded:btn('again','按此单再建','secondary','add')},
+    helper:{waiting:btn('accept','立即接单','primary','receive'),accepted:btn('deliver','提交送达','primary','check')+dispute,delivered:dispute},
+    admin:{waiting:btn('timeout','模拟超时','secondary','timer'),disputed:btn('resolve','人工复核与裁决','primary','shield')}
+  }[role][o.state]||'';
+  const tip={
+    waiting:`<span>${icon('timer',16)}接单还剩</span><strong data-countdown="${o.deadline}">${secText((o.deadline-u.now())/1000)}</strong>`,
+    accepted:`<span>${icon('info',16)}${helper?'完成任务后，请提交送达说明。':'乙同学已接单，等待提交送达凭证。'}</span>`,
+    delivered:`<span>${icon('document',16)}${requester?'请核对送达凭证，确认无误后再放款。':'已提交送达，等待甲同学确认。'}</span>`,
+    disputed:`<span>${icon('lock',16)}${admin?'请核对凭证并裁决。':'已转人工，等待管理员裁决。'}积分保持冻结。</span>`,
+    released:`<span>${icon('checked',16)}${methods[o.outcome]}，已结清。</span>`,
+    refunded:`<span>${icon('refresh',16)}${methods[o.outcome]}，已结清。</span>`
+  };
+  const balanceRows=money?.lines.map(line=>`<div class="change"><span>${E.ACCOUNT[line.account]}</span><div class="change-flow amt">${num(line.before)}${icon('arrow',15)}<b>${num(line.after)}</b></div><b class="amt ${line.delta>0?'plus':'minus'}">${signed(line.delta)}</b></div>`).join('');
+  const feedback=u.feedback?.id===o.id?`<div class="feedback" role="status">${icon('shield',16)}${escapeText(u.feedback.text)}</div>`:'';
+  return `<div class="detail-top"><h2>订单详情</h2>${admin?`<button class="textbtn" data-action="order-ledger" data-id="${o.id}">按单对账${icon('arrow',15)}</button>`:`<strong class="reward">${amount(o.amount)}</strong>`}</div>
+    <div class="detail-name"><div><strong>${escapeText(o.title)}</strong><small>${o.id} · 甲同学发起</small></div>${stateTag(o.state)}</div>
+    <div class="tip ${o.state}">${tip[o.state]}${pending?`<span class="time-hint">未接自动退回</span>`:''}</div>
+    ${proof(o.delivery,'送达凭证')}${proof(o.dispute,'争议原因')}
+    ${controls?`<div class="actions detail-actions">${controls}</div>`:''}${feedback}
+    ${admin&&money?`<div class="section-label"><h3>${E.ACTION[money.type]}<b class="amt">${num(o.amount)} 积分</b></h3><span>${money.id}</span></div>
+    <div class="changes">${balanceRows}</div>`:''}
+    <div class="section-label"><h3>处理记录</h3><span>${events.length} 条</span></div>
+    <ol class="timeline">${events.toReversed().map(e=>`<li><span class="node ${e.to}">${icon(kind[e.type],13)}</span>
+      <div><div class="tl-title"><b>${E.ACTION[e.type]}</b><span>${E.ACTOR[e.actor]}</span><time>${stamp(e.time)}</time></div>
+      ${['ruleRelease','ruleRefund'].includes(e.type)?`<p>${escapeText(e.note)}</p>`:''}
+      ${e.type==='hold'?`<p>接单截止 ${stamp(o.deadline)}（北京时间）</p>`:''}
+      </div></li>`).join('')}</ol>
+    <button data-action="list-top" class="textbtn mobile-back">返回订单列表</button>`;
+}
+
+function ledger(v,u) {
+  const {book:b,audit:a}=v;
+  const selected=b.orders.find(o=>o.id===u.ledgerId);
+  if (!selected) u.ledgerId='';
+  const order=id=>b.orders.find(o=>o.id===id);
+  const matching=b.events.filter(e=>e.orderId&&(!selected||e.orderId===selected.id));
+  const events=u.replay?matching:matching.filter(e=>e.lines.length);
+  const stats=[
+    ['总额差异',signed(a.difference),`期初与当前 ${a.ok?'一致':'需核查'}`],
+    ['冻结核对',num(a.outstanding),`${a.holds} 笔在途 · 账户冻结 ${num(b.balances.frozen)}`],
+    ['收款核对',num(a.released),`累计退回 ${num(a.returned)} 积分`],
+    ['成对分录',num(a.lines),`${a.transfers} 次转移 · ${a.checked} 笔订单`]
+  ];
+  const flow=(event,account)=>`<td class="amt numcell ${event.before[account]!==event.after[account]?'moved':''}">${event.before[account]!==event.after[account]?`<span>${num(event.before[account])}</span>${icon('arrow',14)}`:''}<b>${num(event.after[account])}</b></td>`;
+  const replayRow=e=>`<tr>
+    <td><b>${E.ACTION[e.type]}</b><small>${e.id} · ${stamp(e.time)}</small></td>
+    <td>${e.orderId}<small>${E.ACTOR[e.actor]}</small></td>
+    <td>${e.from?E.STATUS[e.from]+' → ':''}${E.STATUS[e.to]}<small class="note">${escapeText(e.note)}</small></td>
+    ${['available','frozen','earned'].map(k=>flow(e,k)).join('')}
+    <td class="amt numcell">${num(e.after.available+e.after.frozen+e.after.earned)}</td></tr>`;
+  const pairRows=e=>e.lines.map((l,i)=>`<tr class="${i?'second-line':'first-line'}">
+    ${i?'':`<td rowspan="2"><b>${e.id}</b><small>${stamp(e.time)}</small></td><td rowspan="2"><button class="textbtn" data-action="order-ledger" data-id="${e.orderId}">${e.orderId}</button><small class="clip" title="${escapeText(order(e.orderId).title)}">${escapeText(order(e.orderId).title)}</small></td>
+      <td rowspan="2"><b>${E.ACTION[e.type]}</b><small>${E.ACTOR[e.actor]}</small></td>`}
+    <td>${E.ACCOUNT[l.account]}</td><td class="amt numcell">${num(l.before)}</td>
+    <td class="amt numcell ${l.delta<0?'minus':'plus'}"><b>${signed(l.delta)}</b></td>
+    <td class="amt numcell"><b>${num(l.after)}</b></td>
+    ${i?'':`<td rowspan="2" class="pair">${e.lines.reduce((n,x)=>n+x.delta,0)===0?`${icon('checked',16)} 平衡`:'异常'}</td>`}
+    </tr>`).join('');
+  const cols=u.replay?['动作 / 时间','单号 / 角色','状态与说明','甲可用','担保冻结','乙收款','合计']:['凭证 / 时间','互助单','事项 / 角色','账户','变动前','变动','变动后','本笔核对'];
+  const pages=Math.max(1,Math.ceil(events.length/12));
+  u.ledgerPage=Math.min(u.ledgerPage,pages-1);
+  const page=(u.replay?events:events.toReversed()).slice(u.ledgerPage*12,u.ledgerPage*12+12);
+  return `<section class="panel audit-head">
+    <div class="audit-main"><div class="audit-heading">${icon(a.ok?'checked':'warning',23)}<strong>${a.ok?'全账核对一致':'账目异常'}</strong></div>
+    <div class="sum-line">甲可用 ${num(b.balances.available)} ＋ 担保冻结 ${num(b.balances.frozen)} ＋ 乙收款 ${num(b.balances.earned)} ＝ 当前 ${num(a.total)} 积分</div></div>
+    <span class="pill">期初 ${num(b.opening)} 积分</span>
+    <div class="audit-stats">${stats.map(([label,n,text])=>`<div><span>${label}</span><strong class="amt">${n}</strong><small>${text}</small></div>`).join('')}</div>
+  </section>
+  <section class="panel ledger">
+    <div class="ledger-tools"><div class="segments">
+      <button data-action="pairs" class="${u.replay?'':'on'}">成对分录</button><button data-action="replay" class="${u.replay?'on':''}">按单回放</button>
+    </div><label class="select-order">筛选订单<select id="ledger-order"><option value="">全部订单（${b.orders.length}）</option>${b.orders.toReversed().map(o=>`<option value="${o.id}" ${o.id===u.ledgerId?'selected':''}>${o.id} · ${escapeText(o.title)}</option>`).join('')}</select></label></div>
+    <div class="ledger-note">${selected?`<div>${stateTag(selected.state)}<b>${escapeText(selected.title)}</b> · ${amount(selected.amount)}</div><button class="textbtn" data-action="go-order" data-id="${selected.id}">返回该单 ${icon('arrow',14)}</button>`:
+      `<span>${u.replay?'按操作先后回放，各项余额为该时刻的全账快照。':'每次积分转移产生一减一增两条分录。最新凭证在前。'}</span><span>共 ${events.length} ${u.replay?'条记录':'组凭证'}</span>`}</div>
+    ${events.length?`<div class="table-scroll" tabindex="0" aria-label="流水明细，可横向滚动"><table class="${u.replay?'replay':'pairs'}">
+      <thead><tr>${cols.map((c,i)=>`<th class="${i>=(u.replay?3:4)&&i<7?'numcell':''}">${c}</th>`).join('')}</tr></thead>
+      <tbody>${page.map(u.replay?replayRow:pairRows).join('')}</tbody></table></div>
+      ${pages>1?`<div class="pagination"><button class="btn mini" data-action="ledger-prev" ${u.ledgerPage===0?'disabled':''}>上一页</button>${u.ledgerPage+1} / ${pages}<button class="btn mini" data-action="ledger-next" ${u.ledgerPage>=pages-1?'disabled':''}>下一页</button></div>`:''}
+      <p class="footnote">${u.replay?'箭头表示本步余额变动。其他订单也可改变整本余额，行间数值可能不连续。':'核对同时检查余额连续性、积分方向、冻结总额和状态流转。'} CSV 导出筛选范围内全部积分分录。</p>`:
+       empty('暂无积分流水','创建一笔互助单后，这里会显示冻结凭证。','nav','前往工作台','desk')}
+  </section>`;
+}
+function rules(v) {
+  const b=v.book;
+  const history=b.events.filter(e=>!e.orderId).toReversed();
+  const percent=Math.min(100,100*v.usage.used/b.limits.daily);
+  return `<div class="rules">
+  <section class="panel flow-card"><div class="panel-title"><h2>订单状态流转图</h2><span>仅限虚拟积分</span></div>
+    <div class="diagram" aria-label="流转图">${stateDiagram()}${compactDiagram()}</div>
+    <div class="flow-note">${icon('shield',20)}<span>仅待接单会超时。到期即先退回，即使同时收到接单请求也不会放款。争议单须由人工裁决。</span></div>
+  </section>
+  <section class="panel limit-card">
+    <div class="panel-title"><h2>限额配置</h2><span>按发起方统计</span></div>
+    <form id="limits-form" novalidate>
+      <label>单笔上限<span class="field"><input name="single" inputmode="numeric" value="${b.limits.single}" maxlength="5" required>积分</span><small>默认 50，允许 1 至 50</small></label>
+      <label>每日上限<span class="field"><input name="daily" inputmode="numeric" value="${b.limits.daily}" maxlength="6" required>积分</span><small>允许 1 至 10,000</small></label>
+      <div class="usage"><div><strong>今日已用</strong> <b>${num(v.usage.used)} / ${num(b.limits.daily)} 积分</b></div><span><i style="width:${percent}%"></i></span>
+      <small>${v.usage.used>b.limits.daily?'已超过新限额，暂停新单。':`今日剩余 ${num(v.usage.remaining)} 积分，下一单最多 ${num(v.usage.maxNext)} 积分。`}</small></div>
+      <div class="form-error" role="alert"></div><button class="btn primary full" type="submit">保存限额</button>
+    </form>
+  </section></div>
+  <section class="panel rules-info"><h2>结算口径</h2><div class="policies">${[
+      ['clock','按北京时间跨日','每日 00:00 切换。以订单创建日统计冻结和已放款积分，未结争议也占用额度。'],
+      ['refresh','退回恢复原日额度','退回时归还甲同学的可用积分。跨日退回只冲减原日用量，不影响当日已用额度。'],
+      ['shield','只限制新订单','修改限额不拆分或撤销已有订单。余额或额度不足时不创建订单，也不增加流水。']
+    ].map(([i,t,d])=>`<div>${icon(i,20)}<div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></section>
+  ${history.length?`<section class="panel admin-log"><h2>管理操作记录</h2>${history.map(e=>`<div><time>${E.beijingTime(e.time)}</time><strong>${E.ACTION[e.type]}</strong><span>${escapeText(e.note)}</span></div>`).join('')}</section>`:''}`;
+}
+function screen(v,u) {
+  const body=admin&&u.page==='ledger'?ledger(v,u):admin&&u.page==='rules'?rules(v):
+    !admin&&u.page==='wallet'?wallet(v):(admin?metrics(v):personal(v))+orderRows(v,u);
+  return header(v,u)+body+footer();
+}
+function dialogHeader(title,sub='') {
+  return `<div class="modal-head"><div><h2 id="modal-title">${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="x" type="button" data-action="close" aria-label="关闭">${icon('close',20)}</button></div>`;
+}
+function formEnd(label,disabled=false) {
+  return `<div class="form-error" role="alert"></div><div class="modal-actions"><button class="btn secondary" type="button" data-action="close">取消</button>
+    <button class="btn primary" type="submit" ${disabled?'disabled':''}>${label}</button></div></form>`;
+}
+function bookList(books,b) {
+  return dialogHeader('选择账本','各账本独立保存，切换时不会合并积分。')+
+    `<div class="booklist">${books.sort((a,b)=>a.id==='demo'?-1:b.id==='demo'?1:b.opened-a.opened).map(o=>`<button data-action="switch" data-id="${o.id}" class="book-item ${b.id===o.id?'chosen':''}">
+      ${icon('book',21)}<div><b>${escapeText(o.title)}</b><small>期初 ${num(o.opening)} 积分 · ${o.count} 笔 · ${stamp(o.opened)}</small></div>${b.id===o.id?icon('checked',18):icon('right',15)}</button>`).join('')}</div>
+      <div class="book-controls">${helper?'':`<button class="btn secondary" data-action="newbook">${icon('add')}新建空账本</button>`}
+      ${admin&&b.id==='demo'?`<button class="textbtn" data-action="reset">${icon('refresh',16)}恢复示例</button>`:''}</div>`;
+}
+
+function popup(action,v,o,now) {
+  const b=v.book;
+  const form=`<form id="action-form" data-action-form="${action}" novalidate>`;
+  const summary=o?`<div class="order-summary"><div><b>${escapeText(o.title)}</b><small>${o.id} · ${E.STATUS[o.state]}</small></div><strong>${amount(o.amount)}</strong></div>`:'';
+  switch(action) {
+    case 'newbook':
+      return dialogHeader('新建空账本','创建一套独立的虚拟积分账户。原有账本不会修改。')+form+
+        `<label>账本名称<input name="title" maxlength="20" required value="练习 ${shortDay(now)} ${hours(now)}" autofocus></label>
+         <label>甲同学期初积分<span class="field"><input name="opening" inputmode="numeric" maxlength="6" required value="100">积分</span><small>1 至 10,000 的整数。乙同学从 0 积分开始。</small></label>
+         <div class="guidance">新账本默认单笔上限 50 积分，每日上限 80 积分，可在管理端「限额与规则」中修改。</div>`+formEnd('创建并进入');
+    case 'create': case 'again':
+      return dialogHeader('新建互助单','甲同学发起，乙同学接单。只填写模拟事项。')+form+
+        `<label>互助事项<input name="title" type="text" maxlength="48" autocomplete="off" autofocus placeholder="例如 代取图书馆预约书" required value="${action==='again'?escapeText(o.title):''}"></label>
+         <label>跑腿积分<span class="field"><input name="amount" type="text" inputmode="numeric" maxlength="6" required value="${action==='again'?o.amount:Math.min(12,v.usage.maxNext)||''}" placeholder="请输入正整数">积分</span>
+          <small>单笔上限 ${num(b.limits.single)} · 今日剩余 ${num(v.usage.remaining)} · 当前可用 ${num(b.balances.available)}</small></label>
+         <label>接单时限<select name="timeoutSec"><option value="15">15 秒（快速演示）</option><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="900" selected>15 分钟</option><option value="1800">30 分钟</option><option value="3600">1 小时</option><option value="86400">24 小时</option><option value="custom">自定义秒数</option></select></label>
+         <label hidden id="custom-seconds">自定义时限<span class="field"><input name="custom" type="text" inputmode="numeric" maxlength="6" placeholder="1 至 86400">秒</span></label>
+         <div id="forecast" class="forecast"></div>
+         <p class="muted">未在期限内接单将自动全额退回，确认收到前积分保持冻结。</p>`+formEnd('下单并冻结');
+    case 'deliver':
+      return dialogHeader('提交送达','乙同学提交后，积分继续冻结，等待甲同学确认。')+form+summary+
+        `<label>送达说明<textarea name="note" rows="3" maxlength="160" autofocus placeholder="例如 已在图书馆一楼服务台交接" required></textarea></label>`+attach()+formEnd('提交送达凭证');
+    case 'confirm':
+      return dialogHeader('确认收到并放款','请核对送达凭证，确认已收到。')+form+summary+proof(o.delivery,'送达凭证')+
+        `<div class="forecast"><div><span>本单放款给乙同学</span><b>${num(o.amount)} 积分</b></div><div><span>担保冻结</span><b>${num(b.balances.frozen)} → ${num(b.balances.frozen-o.amount)}</b></div></div>
+        <p class="muted">本单只会结算一次。确认后关闭争议入口。</p>`+formEnd('确认放款');
+    case 'dispute':
+      return dialogHeader('发起争议',E.ACTOR[role]+'提交后，本单将转人工复核，积分继续冻结。')+form+summary+
+        `<label>争议原因<textarea name="note" rows="3" maxlength="160" autofocus placeholder="说明需核对的交接情况，限 160 字" required></textarea></label>`+attach()+formEnd('转人工复核');
+    case 'resolve':
+      return dialogHeader('人工复核与裁决','核对双方信息后选择结论，裁决将记录在流水中。')+form+summary+
+        proof(o.delivery,'送达凭证')+proof(o.dispute,'争议原因')+`
+         <fieldset><legend>处理结论</legend><label class="radio"><input name="decision" type="radio" value="refund">退回甲同学 ${amount(o.amount)}</label>
+         <label class="radio"><input name="decision" type="radio" value="release">放款给乙同学 ${amount(o.amount)}</label></fieldset>
+         <label>裁决依据<textarea name="note" rows="3" maxlength="160" required placeholder="记录人工核对情况与处理依据"></textarea></label>`+formEnd('确认裁决并结算');
+    case 'clock': case 'timeout': {
+      const timeout=action==='timeout';
+      const count=b.orders.filter(o=>o.state==='waiting').length;
+      return dialogHeader(timeout?'模拟超时退回':'推进沙盒时钟','仅影响当前账本，不修改计算机时间。')+form+(timeout?summary:'')+
+      `<div class="guidance"><b>当前沙盒时间　${E.beijingTime(now)}</b>
+      ${timeout?`<p>推进到本单接单截止时间 ${stamp(o.deadline)}，到期仍未接单就自动全额退回。</p>`:''}</div>
+      ${timeout?'':`<label>推进时长<select name="seconds"><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option><option value="3600">1 小时</option><option value="tomorrow">切换到次日 00:00</option><option value="86400">24 小时</option><option value="custom">自定义秒数</option></select></label><label hidden id="custom-seconds">推进秒数<input name="custom" maxlength="6" inputmode="numeric" placeholder="1 至 604800"></label>`}
+      <div class="alert warn">${icon('info',17)}<span>当前有 ${count} 笔待接单。推进将检查全部到期订单，已接单或争议中的订单不受超时影响。模拟时间只能前进。</span></div>`+
+      formEnd(timeout?'推进至到期':'确认推进');
+    }
+    case 'reset':
+      return dialogHeader('恢复示例账本')+form+
+        `<div class="alert warn">${icon('warning')}<span>将以 6 笔模拟互助单替换示例账本的当前内容，恢复默认限额和时钟。该操作不可撤销。</span></div><p class="muted">练习账本和你新建的其他账本不会变化。</p>`+formEnd('确认恢复示例');
+    default: return '';
+  }
+}
+function forecast(v,input) {
+  const value=/^[1-9]\d*$/.test(input)?Number(input):0;
+  const b=v.book.balances;
+  if (!value || value>v.usage.maxNext) return `<p class="negative">本单最多可冻结 ${num(v.usage.maxNext)} 积分。${!v.usage.maxNext?'请检查余额和每日限额。':'请输入范围内的正整数。'}</p>`;
+  return `<div><span>甲同学可用</span><b>${num(b.available)} → ${num(b.available-value)}</b></div><div><span>担保冻结</span><b>${num(b.frozen)} → ${num(b.frozen+value)}</b></div>`;
+}
+
+;
+'use strict';
+(() => {
+  const root=$('#root'), modal=$('#modal'), toast=$('#flash');
+  let view, busy=false, reading=0, clockStart=0, timer, modalInfo=null, pending=null, counter=0;
+  let deferredBook=null;
+  let requestedOrder=new URLSearchParams(location.search).get('order');
+  const sync=('BroadcastChannel' in window)?new BroadcastChannel('tongzhou13:'+location.pathname):null;
+  if (sync) sync.onmessage=({data})=>{ if (data===key) read(); };
+  const queryBook=new URLSearchParams(location.search).get('book');
+  function addressBook() {
+    const hash=location.hash.slice(1);
+    if (!hash) return E.isBookId(queryBook)?queryBook:'demo';
+    return E.isBookId(hash)?hash:null; // #main 和其他页面锚点不代表账本。
+  }
+  let key=addressBook()||(E.isBookId(queryBook)?queryBook:'demo');
+  const ui={
+    page:'desk',selected:null,filter:'all',sort:'created',index:0,query:'',ledgerId:'',ledgerPage:0,replay:false,feedback:null,
+    now:()=>view.now+Math.round(performance.now()-clockStart)
+  };
+  function flash(text,error=false) {
+    if (!text) return;
+    clearTimeout(timer);toast.className=error?'visible failure':'visible';
+    toast.innerHTML=icon(error?'warning':'checked',18)+`<span>${escapeText(text)}</span>`;
+    timer=setTimeout(()=>{toast.className='';},error?5600:3200);
+  }
+  function clockUpdate() {
+    if (!view) return;
+    const time=ui.now();
+    const el=$('[data-live-clock]');
+    if (el) el.textContent=E.beijingTime(time);
+    const count=$('[data-countdown]');
+    if (count) count.textContent=secText((Number(count.dataset.countdown)-time)/1000);
+  }
+  function render() {
+    root.innerHTML=screen(view,ui);
+    const current=$('.filters .current');
+    if(current) current.parentElement.scrollLeft=Math.max(0,current.offsetLeft-current.parentElement.offsetLeft-20);
+    clockUpdate();
+  }
+  function showOrder(orderId) {
+    ui.page='desk';ui.query='';ui.filter='all';ui.index=0;ui.selected=orderId;
+    if (!orderId) return;
+    const sorted=[...view.book.orders].sort((a,b)=>ui.sort==='updated'?b.updated-a.updated||b.created-a.created:b.created-a.created);
+    ui.index=Math.max(0,Math.floor(sorted.findIndex(o=>o.id===orderId)/8));
+  }
+  function detailOnMobile() {
+    if (matchMedia('(max-width: 880px)').matches) $('#detail')?.scrollIntoView({block:'start'});
+  }
+  function adopt(next,reset=false) {
+    const updated=reset||!view||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
+      next.usage.today!==view.usage.today||next.audit.ok!==view.audit.ok;
+    view=next;clockStart=performance.now();
+    if (updated) {
+      const focus=document.activeElement;
+      const searchFocus=focus?.id==='query';
+      const selection=searchFocus?[focus.selectionStart,focus.selectionEnd]:null;
+      const form=$('#limits-form');
+      const draft=!reset&&form?.dataset.edited?new FormData(form):null;
+      render();
+      if (selection && $('#query')) {$('#query').focus({preventScroll:true});$('#query').setSelectionRange(...selection);}
+      if (draft && $('#limits-form')) {
+        const f=$('#limits-form');f.dataset.edited='1';
+        for (const [k,v] of draft) f.elements[k].value=v;
+      }
+    }
+    clockUpdate();
+  }
+  function networkError() {
+    const text=Store.local?'无法读写当前浏览器的本地账本。请允许此页面使用浏览器存储，或通过启动脚本使用本机服务。':
+      '无法连接本机服务。请确认启动窗口仍在运行，再重试。';
+    const conn=$('#connection');
+    if (conn) {
+      conn.hidden=false;
+      conn.innerHTML=`<div class="alert error">${icon('warning',18)}<span>${text}</span><button class="textbtn" data-action="retry">重试</button></div>`;
+    } else {
+      root.innerHTML=`<main class="startup"><h1>账本暂不可用</h1><p>${text}</p><button class="btn primary" data-action="retry">重新连接</button></main>`;
+    }
+    if (modal.open) formError('保存结果暂未确认。恢复连接后按原内容重试，系统会核查操作编号。');
+  }
+  async function read(force=false) {
+    if (busy||reading) return;
+    const request=++counter;
+    reading=request;
+    try {
+      const next=await Store.run(key);
+      if (request!==counter || busy) return;
+      if (!next.book) {
+        if(next.result.code==='OLD'){
+          view=null;root.innerHTML='<main class="startup"><h1>请启动三端版服务</h1><p>'+escapeText(next.result.message)+'</p><button class="btn primary" data-action="retry">重试</button></main>';return;
+        }
+        root.innerHTML=`<main class="startup"><h1>没有找到这个账本</h1><p>${escapeText(next.result.message)}</p><button class="btn primary" data-action="switch" data-id="demo">打开示例账本</button></main>`;
+        view=null; return;
+      }
+      const old=view?.book.epoch===next.book.epoch?view.book.events.length:next.book.events.length;
+      const count=next.book.events.slice(old).filter(e=>e.type==='expire').length;
+      if (count) flash(`${count} 笔订单超时未接单，已自动全额退回。`);
+      const conn=$('#connection');
+      if (conn) conn.hidden=true;
+      const incoming=next.book.events.slice(old);
+      const follow=incoming.findLast(e=>(helper&&e.type==='hold')||(requester&&e.type==='deliver')||(admin&&e.type==='dispute'));
+      if (requestedOrder && next.book.orders.some(o=>o.id===requestedOrder)) {
+        view=next;showOrder(requestedOrder);force=true;
+      } else if(follow && ui.page==='desk'&&!ui.query&&ui.filter==='all'&&!modal.open) {
+        view=next;showOrder(follow.orderId);force=true;ui.feedback=null;
+      }
+      requestedOrder=null;
+      adopt(next,force);
+    } catch { if (request===counter) networkError(); }
+    finally {if (reading===request) reading=0;}
+  }
+  function resetUi() {
+    Object.assign(ui,{query:'',selected:null,page:'desk',index:0,filter:'all',ledgerId:'',ledgerPage:0,feedback:null,replay:false});
+  }
+  function remember(book) {
+    key=book;requestedOrder=null;
+    try { history.replaceState(null,'','#'+book); } catch { location.hash=book; }
+  }
+  async function switchBook(next) {
+    if (!E.isBookId(next)) return;
+    if (busy) { deferredBook=next;return; }
+    close();resetUi();pending=null;clearTimeout(timer);toast.className='';
+    if (reading) {counter++;reading=0;}
+    remember(next);view=null;root.innerHTML='<main class="startup">正在读取本地账本…</main>';
+    await read(true);
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',()=>{
+    const next=addressBook();
+    if (!next) return;
+    if (busy) {deferredBook=next;return;}
+    if (next!==key||!view) switchBook(next);
+  });
+  function formError(message) {
+    const target=modal.open?$('#modal .form-error'):$('#limits-form .form-error');
+    if (target) {target.textContent=message;return;}
+    flash(message,true);
+  }
+  function close() { modal.close(); modalInfo=null;modal.innerHTML=''; }
+  function fillDialog(body,data) {
+    modalInfo=data;modal.innerHTML=body;
+    if (!modal.open) modal.showModal();
+    modal.scrollTop=0;
+    if ($('#forecast')) $('#forecast').innerHTML=forecast(view,$('[name=amount]').value);
+  }
+  async function show(action,id) {
+    if (!view) return;
+    if (action==='windows') {fillDialog(otherWindows(view,ui),{action});return;}
+    if (action==='books') {
+      const origin=view.book.epoch;
+      try {
+        const choices=await Store.books();
+        if (origin===view?.book.epoch) fillDialog(bookList(choices,view.book),{action});
+      } catch {if(origin===view?.book.epoch)networkError();}
+      return;
+    }
+    const order=view.book.orders.find(o=>o.id===id);
+    const body=popup(action,view,order,ui.now());
+    if (body) fillDialog(body,{action,order,version:view.book.events.length,epoch:view.book.epoch});
+  }
+  async function command(data,source='',newKey=null) {
+    if (busy || !view) return;
+    const addressed=addressBook();
+    if (addressed && addressed!==key) return switchBook(addressed);
+    const context=modal.open?modalInfo:null;
+    const target=newKey||key;
+    if (!E.canAct(role,data.op,data.actor)) return formError('当前端不能执行此操作。');
+    const payload={...data,role,epoch:context?.epoch??view.book.epoch,version:context?.version??view.book.events.length};
+    const fingerprint=JSON.stringify([target,payload]);
+    if (pending?.fingerprint!==fingerprint) pending={fingerprint,requestId:crypto.randomUUID()};
+    const req={...payload,requestId:pending.requestId};
+    const submitter=modal.open?$('#modal [type=submit]'):null;
+    if (submitter) submitter.disabled=true;
+    if (modal.open) $('#modal .form-error')?.replaceChildren();
+    busy=true;counter++;
+    try {
+      const next=await Store.run(target,req);
+      pending=null;
+      if (next?.result?.ok) sync?.postMessage(target);
+      if (deferredBook) return;
+      const {result:r}=next;
+      if (newKey&&!r.ok) {formError(r.message);return;}
+      if (!next.book) {formError(r.message);return;}
+      const expected=(source==='repeat'&&r.code==='CLOSED')||(source==='check-lock'&&r.code==='IN_REVIEW');
+      if (expected) {
+        ui.feedback={id:data.orderId,text:r.message};
+        adopt(next,true);return;
+      }
+      if (!r.ok) {
+        const stale=['STALE','CLOSED','IN_REVIEW','NOT_FOUND'].includes(r.code);
+        if (stale) close();
+        adopt(next,stale);
+        if (stale) flash(r.message,true); else formError(r.message);
+        return;
+      }
+      close();
+      if (newKey||data.op==='reset') {remember(target);resetUi();}
+      ui.feedback=null;
+      view=next;
+      if (data.op==='create') showOrder(r.orderId);
+      if (r.orderId && ui.page==='desk') {
+        if (ui.filter!=='all'&&ui.filter!==next.book.orders.find(o=>o.id===r.orderId)?.state) ui.filter='all';
+        ui.selected=r.orderId;
+      }
+      if (source==='timeout') showOrder(context?.order?.id);
+      adopt(next,true);
+      flash(r.message);
+      if (r.orderId||source==='timeout') detailOnMobile();
+    } catch {networkError();}
+    finally {
+      busy=false;if (submitter) submitter.disabled=false;
+      if (deferredBook) {
+        const requested=deferredBook;deferredBook=null;
+        await switchBook(requested);
+        flash('已离开原账本。刚才的操作仅发往原账本，请返回核对结果。');
+      }
+    }
+  }
+  function csv(view,orderId='') {
+    const esc=value=>{
+      let s=String(value??'');
+      if (typeof value==='string'&&/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(s)) s="'"+s;
+      return '"'+s.replaceAll('"','""')+'"';
+    };
+    const rows=[['虚拟账本','期初积分','凭证号','北京时间','互助单号','事项','动作','角色','前状态','后状态','账户','变动前','积分变动','变动后','全账甲可用','全账冻结','全账乙收款','全账合计','说明']];
+    for (const e of view.book.events) {
+      if (!e.lines.length || (orderId&&e.orderId!==orderId)) continue;
+      const order=view.book.orders.find(o=>o.id===e.orderId);
+      for (const line of e.lines) {
+        const {available,frozen,earned}=e.after;
+        rows.push([view.book.title,view.book.opening,e.id,E.beijingTime(e.time),e.orderId,order.title,E.ACTION[e.type],
+          E.ACTOR[e.actor],E.STATUS[e.from]||'新建',E.STATUS[e.to],E.ACCOUNT[line.account],line.before,line.delta,line.after,
+          available,frozen,earned,available+frozen+earned,e.note]);
+      }
+    }
+    const data='\ufeff'+rows.map(row=>row.map(esc).join(',')).join('\r\n')+'\r\n';
+    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;
+    a.download=`同舟_${orderId||'全账'}_积分流水_${view.usage.today}.csv`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    flash(`已生成 ${rows.length-1} 条积分分录。`);
+  }
+  function int(value,label) {
+    if (!/^[1-9]\d*$/.test(value)||!Number.isSafeInteger(Number(value))) throw new Error(label+'须为正整数。');
+    return Number(value);
+  }
+  async function selectPhoto(input) {
+    const ctx=modalInfo, image=$('#preview img'), preview=$('#preview'), submitter=$('#modal [type=submit]');
+    if (!ctx||!preview) return;
+    const file=input.files[0];
+    const token=ctx.upload=Symbol();
+    ctx.photo=null;ctx.processing=!!file;submitter.disabled=!!file;
+    preview.hidden=true;image.removeAttribute('src');formError('');
+    if (!file) return;
+    let bitmap;
+    try {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)
+        throw new Error('请选择 10 MB 以内的 JPG、PNG 或 WebP 图片。');
+      try { bitmap=await createImageBitmap(file); }
+      catch { throw new Error('无法读取图片，请重新选择。'); }
+      if (ctx!==modalInfo||ctx.upload!==token) return;
+      const canvas=document.createElement('canvas'), g=canvas.getContext('2d');
+      for (const maxSize of [960,720,540,400,300,220]) {
+        const ratio=Math.min(1,maxSize/Math.max(bitmap.width,bitmap.height));
+        canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
+        canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+        g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height);
+        g.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.8);
+        if (data.length<=100000 && data.startsWith('data:image/jpeg;base64,')) {
+          ctx.photo=data;image.src=data;preview.hidden=false;return;
+        }
+      }
+      throw new Error('图片过大，请换一张更小的图片。');
+    } catch(err) {
+      if(ctx===modalInfo&&ctx.upload===token){input.value='';formError(err.message);}
+    } finally {
+      bitmap?.close();
+      if(ctx===modalInfo&&ctx.upload===token){ctx.processing=false;submitter.disabled=false;}
+    }
+  }
+  function submit(form) {
+    if (modalInfo?.processing) throw new Error('请等待照片处理完成。');
+    const f=Object.fromEntries(new FormData(form));
+    const order=modalInfo?.order;
+    const action=form.dataset.actionForm;
+    const required=(s,label)=>{if(!s?.trim())throw new Error('请填写'+label+'。');return s.trim();};
+    if (form.id==='limits-form') return command({op:'limits',actor:'operator',single:int(f.single,'单笔上限'),daily:int(f.daily,'每日上限')});
+    switch(action) {
+      case 'newbook': {
+        if (!modalInfo.newKey) modalInfo.newKey='b_'+crypto.randomUUID();
+        return command({op:'new',actor:'operator',title:required(f.title,'账本名称'),opening:int(f.opening,'期初积分')},action,modalInfo.newKey);
+      }
+      case 'create':case 'again':return command({op:'create',actor:'requester',title:required(f.title,'互助事项'),amount:int(f.amount,'跑腿积分'),timeoutSec:int(f.timeoutSec==='custom'?f.custom:f.timeoutSec,'接单时限')},action);
+      case 'confirm': return command({op:'confirm',actor:'requester',orderId:order.id},action);
+      case 'deliver':case 'dispute':
+        return command({op:action,actor:role,orderId:order.id,
+          note:required(f.note,action==='deliver'?'送达说明':'争议原因').replace(/[\r\n\t]+/g,' '),photo:modalInfo.photo||null},action);
+      case 'resolve':
+        if (!f.decision) throw new Error('请选择处理结论。');
+        return command({op:'resolve',actor:'reviewer',orderId:order.id,note:required(f.note,'裁决依据').replace(/[\r\n\t]+/g,' '),decision:f.decision},action);
+      case 'timeout': return command({op:'advance',actor:'operator',seconds:Math.max(1,Math.ceil((order.deadline-ui.now())/1000))},action);
+      case 'clock':return command({op:'advance',actor:'operator',seconds:f.seconds==='tomorrow'?f.seconds:int(f.seconds==='custom'?f.custom:f.seconds,'推进秒数')},action);
+      case 'reset':return command({op:'reset',actor:'operator',confirm:'RESET_DEMO'},action);
+    }
+  }
+  document.addEventListener('submit',e=>{
+    e.preventDefault();
+    try {submit(e.target);} catch(err){formError(err.message);}
+  });
+  document.addEventListener('click',async event=>{
+    if (event.target.closest('.skip')) {
+      event.preventDefault();
+      const main=$('#main'); if(main){main.tabIndex=-1;main.focus();}
+      return;
+    }
+    const openLink=event.target.closest('[data-window]');
+    if (openLink && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const win=window.open(openLink.href,'_blank','popup,width=960,height=880,resizable=yes,scrollbars=yes');
+      if(win) {win.opener=null;event.preventDefault();close();}
+      return;
+    }
+    if (busy&&event.target.closest('a')) { event.preventDefault();return; }
+    const button=event.target.closest('[data-action]');
+    if (!button||busy) return;
+    const {action,id}=button.dataset;
+    switch(action) {
+      case 'close':return close();
+      case 'remove-photo':$('#photo').value='';return selectPhoto($('#photo'));
+      case 'switch':return switchBook(id);
+      case 'retry':return read(true);
+      case 'nav':
+        if (!(admin?['desk','rules','ledger']:['desk','wallet']).includes(id)) return;
+        ui.page=id;ui.feedback=null;
+        if (id==='ledger') {ui.ledgerId='';ui.ledgerPage=0;ui.replay=false;}
+        break;
+      case 'sort':ui.sort=ui.sort==='updated'?'created':'updated';ui.index=0;break;
+      case 'filter':ui.filter=id;ui.index=0;ui.feedback=null;break;
+      case 'clear':ui.filter='all';ui.query='';ui.index=0;break;
+      case 'select':ui.selected=id;ui.feedback=null;render();detailOnMobile();return;
+      case 'next':ui.index++;break;
+      case 'prev':ui.index--;break;
+      case 'ledger-next':ui.ledgerPage++;break;
+      case 'ledger-prev':ui.ledgerPage--;break;
+      case 'accept':return command({op:'accept',actor:'helper',orderId:id},action);
+      case 'repeat':case 'check-lock':return command({op:'confirm',actor:'requester',orderId:id},action);
+      case 'go-order':showOrder(id);render();detailOnMobile();return;
+      case 'order-ledger':if(!admin)return;ui.page='ledger';ui.ledgerId=id;ui.replay=true;ui.ledgerPage=0;break;
+      case 'replay':case 'pairs':ui.replay=action==='replay';ui.ledgerPage=0;break;
+      case 'export':if(!admin)return;return csv(view,ui.ledgerId);
+      case 'list-top':return $('.orders').scrollIntoView({block:'start'});
+      default:return show(action,id);
+    }
+    render();
+    if (['nav','order-ledger'].includes(action)) window.scrollTo(0,0);
+  });
+  document.addEventListener('input',e=>{
+    const el=e.target;
+    if (el.id==='query'&&!e.isComposing) {
+      const sel=el.selectionStart;
+      ui.query=el.value;ui.index=0;ui.feedback=null;render();
+      $('#query').focus({preventScroll:true});$('#query').setSelectionRange(sel,sel);
+    }
+    if (el.name==='amount'&&$('#forecast')) $('#forecast').innerHTML=forecast(view,el.value);
+    if (el.closest('#limits-form')) el.form.dataset.edited='1';
+    el.closest('form')?.querySelector('.form-error')?.replaceChildren();
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    if (el.id==='photo') return selectPhoto(el);
+    if (el.id==='ledger-order') {ui.ledgerId=el.value;ui.ledgerPage=0;render();}
+    if (['seconds','timeoutSec'].includes(el.name)) $('#custom-seconds').hidden=el.value!=='custom';
+  });
+  document.addEventListener('visibilitychange',()=>{if (document.visibilityState==='visible') read();});
+  window.addEventListener('focus',()=>read());
+  modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();else modalInfo=null;});
+  setInterval(clockUpdate,500);
+  setInterval(()=>{if(view&&document.visibilityState==='visible')read();},1400);
+  read(true);
+})();
+</script>
+</body>
+</html>

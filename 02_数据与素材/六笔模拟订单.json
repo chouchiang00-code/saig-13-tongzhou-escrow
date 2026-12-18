@@ -1,0 +1,600 @@
+{
+  "opening": 100,
+  "balances": {
+    "available": 42,
+    "frozen": 46,
+    "earned": 12
+  },
+  "orders": [
+    {
+      "id": "HZ-0001",
+      "title": "代取图书馆预约书",
+      "amount": 12,
+      "created": 1797569469022,
+      "deadline": 1797571269022,
+      "updated": 1797569889022,
+      "state": "released",
+      "acceptedAt": 1797569529022,
+      "delivery": {
+        "actor": "helper",
+        "time": 1797569769022,
+        "note": "预约书已当面交给甲同学。",
+        "photo": null
+      },
+      "dispute": null,
+      "outcome": "release",
+      "decision": null
+    },
+    {
+      "id": "HZ-0002",
+      "title": "带一份食堂午餐",
+      "amount": 8,
+      "created": 1797570129022,
+      "deadline": 1797570429022,
+      "updated": 1797570429022,
+      "state": "refunded",
+      "acceptedAt": null,
+      "delivery": null,
+      "dispute": null,
+      "outcome": "expire",
+      "decision": null
+    },
+    {
+      "id": "HZ-0003",
+      "title": "代领社团活动物料",
+      "amount": 16,
+      "created": 1797570669022,
+      "deadline": 1797572469022,
+      "updated": 1797571149022,
+      "state": "disputed",
+      "acceptedAt": 1797570789022,
+      "delivery": {
+        "actor": "helper",
+        "time": 1797571029022,
+        "note": "活动物料已放到社团活动室门口。",
+        "photo": null
+      },
+      "dispute": {
+        "actor": "requester",
+        "time": 1797571149022,
+        "note": "清单有两袋物料，实际只收到一袋，请核对交接记录。",
+        "photo": null
+      },
+      "outcome": null,
+      "decision": null
+    },
+    {
+      "id": "HZ-0004",
+      "title": "送还羽毛球拍",
+      "amount": 6,
+      "created": 1797571329022,
+      "deadline": 1797573129022,
+      "updated": 1797571869022,
+      "state": "delivered",
+      "acceptedAt": 1797571389022,
+      "delivery": {
+        "actor": "helper",
+        "time": 1797571869022,
+        "note": "羽毛球拍已交给体育馆前台，请凭借用登记取回。",
+        "photo": null
+      },
+      "dispute": null,
+      "outcome": null,
+      "decision": null
+    },
+    {
+      "id": "HZ-0005",
+      "title": "代取自习室打印资料",
+      "amount": 10,
+      "created": 1797572109022,
+      "deadline": 1797573909022,
+      "updated": 1797572229022,
+      "state": "accepted",
+      "acceptedAt": 1797572229022,
+      "delivery": null,
+      "dispute": null,
+      "outcome": null,
+      "decision": null
+    },
+    {
+      "id": "HZ-0006",
+      "title": "从驿站带回快递",
+      "amount": 14,
+      "created": 1797572649022,
+      "deadline": 1797574449022,
+      "updated": 1797572649022,
+      "state": "waiting",
+      "acceptedAt": null,
+      "delivery": null,
+      "dispute": null,
+      "outcome": null,
+      "decision": null
+    }
+  ],
+  "events": [
+    {
+      "id": "J00001",
+      "time": 1797569469022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0001",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 100,
+        "frozen": 0,
+        "earned": 0
+      },
+      "after": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -12,
+          "before": 100,
+          "after": 88
+        },
+        {
+          "account": "frozen",
+          "delta": 12,
+          "before": 0,
+          "after": 12
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797571269022,
+      "title": "代取图书馆预约书"
+    },
+    {
+      "id": "J00002",
+      "time": 1797569529022,
+      "type": "accept",
+      "actor": "helper",
+      "orderId": "HZ-0001",
+      "from": "waiting",
+      "to": "accepted",
+      "note": "乙同学已接单，完成后需提交送达凭证，积分继续冻结。",
+      "before": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "after": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "lines": []
+    },
+    {
+      "id": "J00003",
+      "time": 1797569769022,
+      "type": "deliver",
+      "actor": "helper",
+      "orderId": "HZ-0001",
+      "from": "accepted",
+      "to": "delivered",
+      "note": "预约书已当面交给甲同学。",
+      "before": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "after": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "lines": [],
+      "photo": null
+    },
+    {
+      "id": "J00004",
+      "time": 1797569889022,
+      "type": "release",
+      "actor": "requester",
+      "orderId": "HZ-0001",
+      "from": "delivered",
+      "to": "released",
+      "note": "甲同学确认收到，冻结积分转给乙同学。",
+      "before": {
+        "available": 88,
+        "frozen": 12,
+        "earned": 0
+      },
+      "after": {
+        "available": 88,
+        "frozen": 0,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "frozen",
+          "delta": -12,
+          "before": 12,
+          "after": 0
+        },
+        {
+          "account": "earned",
+          "delta": 12,
+          "before": 0,
+          "after": 12
+        }
+      ]
+    },
+    {
+      "id": "J00005",
+      "time": 1797570129022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0002",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 88,
+        "frozen": 0,
+        "earned": 12
+      },
+      "after": {
+        "available": 80,
+        "frozen": 8,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -8,
+          "before": 88,
+          "after": 80
+        },
+        {
+          "account": "frozen",
+          "delta": 8,
+          "before": 0,
+          "after": 8
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797570429022,
+      "title": "带一份食堂午餐"
+    },
+    {
+      "id": "J00006",
+      "time": 1797570429022,
+      "type": "expire",
+      "actor": "system",
+      "orderId": "HZ-0002",
+      "from": "waiting",
+      "to": "refunded",
+      "note": "接单期限已过，未接单，原路全额退回。",
+      "before": {
+        "available": 80,
+        "frozen": 8,
+        "earned": 12
+      },
+      "after": {
+        "available": 88,
+        "frozen": 0,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "frozen",
+          "delta": -8,
+          "before": 8,
+          "after": 0
+        },
+        {
+          "account": "available",
+          "delta": 8,
+          "before": 80,
+          "after": 88
+        }
+      ]
+    },
+    {
+      "id": "J00007",
+      "time": 1797570669022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0003",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 88,
+        "frozen": 0,
+        "earned": 12
+      },
+      "after": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -16,
+          "before": 88,
+          "after": 72
+        },
+        {
+          "account": "frozen",
+          "delta": 16,
+          "before": 0,
+          "after": 16
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797572469022,
+      "title": "代领社团活动物料"
+    },
+    {
+      "id": "J00008",
+      "time": 1797570789022,
+      "type": "accept",
+      "actor": "helper",
+      "orderId": "HZ-0003",
+      "from": "waiting",
+      "to": "accepted",
+      "note": "乙同学已接单，完成后需提交送达凭证，积分继续冻结。",
+      "before": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "after": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "lines": []
+    },
+    {
+      "id": "J00009",
+      "time": 1797571029022,
+      "type": "deliver",
+      "actor": "helper",
+      "orderId": "HZ-0003",
+      "from": "accepted",
+      "to": "delivered",
+      "note": "活动物料已放到社团活动室门口。",
+      "before": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "after": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "lines": [],
+      "photo": null
+    },
+    {
+      "id": "J00010",
+      "time": 1797571149022,
+      "type": "dispute",
+      "actor": "requester",
+      "orderId": "HZ-0003",
+      "from": "delivered",
+      "to": "disputed",
+      "note": "清单有两袋物料，实际只收到一袋，请核对交接记录。",
+      "before": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "after": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "lines": [],
+      "photo": null
+    },
+    {
+      "id": "J00011",
+      "time": 1797571329022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0004",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 72,
+        "frozen": 16,
+        "earned": 12
+      },
+      "after": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -6,
+          "before": 72,
+          "after": 66
+        },
+        {
+          "account": "frozen",
+          "delta": 6,
+          "before": 16,
+          "after": 22
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797573129022,
+      "title": "送还羽毛球拍"
+    },
+    {
+      "id": "J00012",
+      "time": 1797571389022,
+      "type": "accept",
+      "actor": "helper",
+      "orderId": "HZ-0004",
+      "from": "waiting",
+      "to": "accepted",
+      "note": "乙同学已接单，完成后需提交送达凭证，积分继续冻结。",
+      "before": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "after": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "lines": []
+    },
+    {
+      "id": "J00013",
+      "time": 1797571869022,
+      "type": "deliver",
+      "actor": "helper",
+      "orderId": "HZ-0004",
+      "from": "accepted",
+      "to": "delivered",
+      "note": "羽毛球拍已交给体育馆前台，请凭借用登记取回。",
+      "before": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "after": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "lines": [],
+      "photo": null
+    },
+    {
+      "id": "J00014",
+      "time": 1797572109022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0005",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 66,
+        "frozen": 22,
+        "earned": 12
+      },
+      "after": {
+        "available": 56,
+        "frozen": 32,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -10,
+          "before": 66,
+          "after": 56
+        },
+        {
+          "account": "frozen",
+          "delta": 10,
+          "before": 22,
+          "after": 32
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797573909022,
+      "title": "代取自习室打印资料"
+    },
+    {
+      "id": "J00015",
+      "time": 1797572229022,
+      "type": "accept",
+      "actor": "helper",
+      "orderId": "HZ-0005",
+      "from": "waiting",
+      "to": "accepted",
+      "note": "乙同学已接单，完成后需提交送达凭证，积分继续冻结。",
+      "before": {
+        "available": 56,
+        "frozen": 32,
+        "earned": 12
+      },
+      "after": {
+        "available": 56,
+        "frozen": 32,
+        "earned": 12
+      },
+      "lines": []
+    },
+    {
+      "id": "J00016",
+      "time": 1797572649022,
+      "type": "hold",
+      "actor": "requester",
+      "orderId": "HZ-0006",
+      "from": null,
+      "to": "waiting",
+      "note": "下单后立即冻结，等待乙同学接单。",
+      "before": {
+        "available": 56,
+        "frozen": 32,
+        "earned": 12
+      },
+      "after": {
+        "available": 42,
+        "frozen": 46,
+        "earned": 12
+      },
+      "lines": [
+        {
+          "account": "available",
+          "delta": -14,
+          "before": 56,
+          "after": 42
+        },
+        {
+          "account": "frozen",
+          "delta": 14,
+          "before": 32,
+          "after": 46
+        }
+      ],
+      "limits": {
+        "single": 50,
+        "daily": 80
+      },
+      "deadline": 1797574449022,
+      "title": "从驿站带回快递"
+    }
+  ],
+  "limits": {
+    "single": 50,
+    "daily": 80
+  }
+}

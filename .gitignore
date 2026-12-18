@@ -1,0 +1,33 @@
+# Local runtime data and attachments
+data/
+*.sqlite*
+*.db
+*.db-*
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+*secret*.json
+# QA runs, bundles and developer tools
+node_modules/
+**/核验结果/
+**/视觉检查/
+**/浏览器结果-*/
+**/本机*测试-*/
+**/本机浏览器-*/
+**/核查暂存/
+**/_主验暂存/
+test-results/
+playwright-report/
+*.zip
+*.7z
+*.bak
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
