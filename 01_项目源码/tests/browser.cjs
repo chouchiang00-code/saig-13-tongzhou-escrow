@@ -257,6 +257,63 @@ async function main() {
   await requester.locator('.proof summary').click();
   await requester.waitForFunction(()=>document.querySelector('.proof img')?.naturalWidth>0);
   ok('刷新后订单、凭证和余额保留',true);
+  await nav(admin,'database');
+  for(const tab of pages) {
+    assert.equal(await tab.locator('#storage-state').textContent(),mode==='file'?'浏览器离线':'SQLite 已连接');
+  }
+  if(mode==='service') {
+    await act(admin,'db-check');await admin.locator('.db-result').filter({hasText:'全库核查通过'}).waitFor();
+    await act(admin,'db-backup');const backup=admin.locator('.db-result code');
+    await backup.waitFor();
+    const name=path.basename(await backup.textContent());
+    const {checkFile}=require('../database.cjs');
+    const copied=checkFile(path.join(temp,'backups',name));
+    assert.deepEqual([copied.books,copied.orders,copied.attachments],[3,11,2]);
+    const diff=await admin.locator('.db-posted tbody tr td:last-child').allTextContents();
+    assert.deepEqual(diff,['0','0','0']);
+    if(capture) {
+      await admin.locator('#flash.visible').waitFor({state:'hidden'});
+      const shot=await admin.screenshot({path:path.join(out,'数据库核查与备份.png'),fullPage:true});
+      report.database={sha256:createHash('sha256').update(shot).digest('hex'),diff,backup:copied};
+    }
+    ok('SQL 与账户逐项核对，整库备份可独立复核',[copied.books,copied.orders,copied.attachments]);
+  } else {
+    await no(admin,['db-check','db-backup','db-import']);
+  }
+  const readyFile=admin.waitForEvent('download');
+  await act(admin,'db-export');
+  const file=path.join(temp,'export.tongzhou.json');
+  await (await readyFile).saveAs(file);
+  const exported=JSON.parse(fs.readFileSync(file,'utf8'));
+  assert.equal(exported.format,'tongzhou.book.v1');assert.equal(exported.book.id,key);
+  assert.equal(exported.book.orders.length,5);assert.ok(!('requests' in exported.book));
+  assert.ok(exported.book.orders[1].delivery.photo.startsWith('data:image/jpeg;base64,'));
+  if(mode==='service') {
+    for (let i=0;i<2;i++) {
+      const loaded=admin.waitForResponse(r=>r.url().endsWith('/api/database/import'));
+      const before=admin.waitForEvent('filechooser');
+      await act(admin,'db-import');
+      await (await before).setFiles(file);
+      const data=await (await loaded).json();assert.equal(data.already,i===1);
+      await admin.locator('.book-btn').filter({hasText:'导入·校园互助演示'}).waitFor();
+      await admin.locator('.orders').waitFor();
+      assert.equal(new URL(admin.url()).hash,'#'+data.id);
+      assert.notEqual(data.id,key);
+      assert.equal(new URL(helper.url()).hash,'#'+key);
+      if(!i){await nav(admin,'database');}
+    }
+    const list=await (await fetch(url+'api/books')).json();assert.equal(list.books.length,4);
+    ok('管理端导入另建账本，重复导入返回同一副本，其他窗口保留原账本',true);
+  } else {
+    const {LedgerDatabase}=require('../database.cjs');
+    const db=new LedgerDatabase(path.join(temp,'offline-import'));
+    try {
+      const copy=db.run(db.importBook(exported.book).id);
+      assert.deepEqual(copy.book.orders,exported.book.orders);
+      assert.equal(copy.storage.counts.attachments,2);assert.equal(db.check().books,3);
+    } finally {db.close();}
+    ok('浏览器离线导出文件导入 SQLite，凭证和全部订单一致',true);
+  }
   // 低余额且额度有余，检查首页、草稿和个人明细是否指向同一笔冻结。
   await act(requester,'newbook');await field(requester,'title','十积分边界');await field(requester,'opening',10);await submit(requester);
   const low=new URL(requester.url()).hash;
@@ -289,10 +346,10 @@ async function main() {
       await page.setViewportSize({width,height:900});
       const fit=async()=>assert.equal(await page.evaluate(()=>document.body.scrollWidth),width,page.url()+' '+width);
       await fit();
-      for(const id of page===admin?['ledger','rules']:['wallet']) {await nav(page,id);await fit();await nav(page,'desk');}
+      for(const id of page===admin?['ledger','rules','database']:['wallet']) {await nav(page,id);await fit();await nav(page,'desk');}
     }
   }
-  ok('三端工作台、个人明细、流水、规则整页宽度检查',[320,390,768,1024,1366,1440,1920]);
+  ok('三端工作台、个人明细、流水、规则与数据库整页宽度检查',[320,390,768,1024,1366,1440,1920]);
   const route=new URL(url);
   for (const [file,id] of [['发单端','requester'],['接单端','helper'],['管理端','admin']]) {
     await requester.goto(new URL(file+'.html',route).href);

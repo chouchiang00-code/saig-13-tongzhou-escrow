@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l06bSvwJfI83p32bW9TgM2cDF068ATWOl1yJUyyQ1as='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MGpv1ynWb5R3uYEm3Oc2kqjkP89EoMHnHLOXprvHaeI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#0e2931">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%230c776d' width='40' height='40' rx='10'/%3E%3Cpath d='M5 21h30l-6 8H11z M18 6v12H8z M21 8l10 10H21z' fill='white'/%3E%3C/svg%3E">
 <title>同舟 · 互助单担保结算</title>
@@ -698,6 +698,77 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
   .wallet-entry strong{font-size:12px;white-space:normal}
   .personal .value strong{font-size:20px}
 }
+
+/* 当前存储与数据库管理 */
+.storage-state,.db-ok{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-size:12px;font-weight:600;white-space:nowrap}
+.storage-state{background:var(--mint);border-radius:7px;padding:3px 8px;margin-right:5px}
+.storage-state::before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+.storage-state.offline{color:#845412;background:#fff0d2}
+.storage-state.failed{color:#9d311d;background:#ffe9e3}
+.db-summary,.db-body{display:grid;gap:18px;grid-template-columns:minmax(275px,1fr) minmax(0,2.45fr)}
+.db-body{grid-template-columns:minmax(0,1.18fr) minmax(370px,1fr);margin-top:18px}
+.db-id,.db-stats,.db-card{padding:var(--pad)}
+.db-id{display:grid;align-content:center;gap:7px;background:#123e43;color:#fff;border-radius:var(--radius);min-width:0}
+.db-id>div,.db-heading,.db-result b,.db-caption{display:flex;align-items:center;gap:9px}
+.db-id strong{font-size:21px}
+.db-id svg{color:#8be5c8}
+.db-id span,.db-id code{color:#cae6e2;font-size:13px;overflow-wrap:anywhere}
+.db-id code,.db-result code{font-family:Consolas,monospace}
+.db-heading{flex-wrap:wrap;gap:6px 12px}
+.db-heading h2{overflow-wrap:anywhere}
+.db-heading span{margin-left:auto;font-size:13px}
+.db-stats .db-heading span{color:var(--muted)}
+.db-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:15px}
+.db-counts div+div{border-left:1px solid var(--hair);padding-left:clamp(10px,2.4vw,44px)}
+.db-counts strong{display:block;font-size:25px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+.db-counts small{font-size:13px}
+.db-card p,.db-offline li{font-size:13px;line-height:1.75;color:var(--sub)}
+.db-card p{margin:7px 0 15px}
+.db-posted table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.db-posted th,.db-posted td{padding:14px 10px;text-align:right;border-bottom:1px solid var(--hair)}
+.db-posted th:first-child{text-align:left}
+.db-posted td{font-weight:600;font-size:16px}
+.db-posted thead th{background:#f4f7f8;padding-block:10px;color:var(--sub);font-size:13px}
+.db-foot,.db-result{display:grid;gap:4px;background:#edf8f5;color:#205e56;padding:13px 15px;font-size:13px;border-radius:10px;margin:16px 0}
+.db-result{overflow-wrap:anywhere;margin-bottom:0}
+.db-transfer{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.db-actions .actions{flex-wrap:wrap}
+.db-actions .btn{flex:1;padding-inline:9px}
+.db-status:not(:empty){margin-top:13px;color:var(--brand)}
+.db-caption{color:var(--muted);margin:16px 0;font-size:13px}
+.db-offline ol{padding-left:20px;margin:9px 0 22px}
+.db-offline li+li{margin-top:6px}
+@media(max-width:1220px) and (min-width:881px){
+ body[data-role="admin"] .title-wrap{flex-direction:column;align-items:flex-start;gap:5px}
+ body[data-role="admin"] .page-actions .btn{padding-inline:10px}
+}
+@media(max-width:970px){
+ .clock-strip{flex-wrap:wrap}
+ .storage-state{margin:0;font-size:11px;padding:2px 6px}
+ .db-body{grid-template-columns:1fr}
+ .db-summary{grid-template-columns:minmax(235px,1fr) minmax(0,2fr)}
+ .db-id code{font-size:12px}
+}
+@media(max-width:760px){
+ .db-summary{grid-template-columns:1fr}
+ .db-summary,.db-body{gap:12px}
+ .db-body{margin-top:12px}
+ .db-heading span{margin-left:0}
+ .db-counts small,.db-caption,.db-heading span{font-size:12px}
+ .db-counts strong{font-size:22px}
+ .db-card,.db-stats,.db-id{padding:16px}
+ .db-posted th,.db-posted td{padding:12px 5px}
+ .db-posted thead th,.db-posted tbody th{font-size:12px}
+ .db-actions .btn{padding:7px;font-size:13px;gap:5px}
+ .db-actions .actions{gap:8px}
+}
+@media(max-width:480px){
+ .page-actions:has([data-id="database"]) .ico{display:none}
+ .db-counts div+div{padding-left:7px}
+ .db-counts small{font-size:11px}
+ .db-actions .btn .ico{display:none}
+ .db-card h2{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -1067,7 +1138,7 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
     return {result, book:snapshot, now, usage:quota, points:points(book,now,quota), audit:audit(book)};
   }
   // 调用方保证在同一个 SQLite / IndexedDB 写事务内读取、运行、保存。
-  function dispatch(original, key, command, wall=Date.now()) {
+  function dispatch(original, key, command, wall=Date.now(), encodeFingerprint=s=>s) {
     let book = original, changed = false, result;
     if (!isBookId(key)) return {book:null,changed:false,view:{result:{ok:false,code:'INVALID',message:'账本编号无效。'}}};
     try {
@@ -1100,7 +1171,7 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
         if (typeof c.requestId!=='string' || !/^[a-zA-Z0-9_-]{1,96}$/.test(c.requestId)) bad('INVALID','缺少有效的操作编号。');
         const previous = book.requests.find(r=>r.id===c.requestId);
         if (previous) {
-          if (previous.fingerprint!==fingerprint(c)) bad('CONFLICT','同一操作编号不可用于不同请求。');
+          if (previous.fingerprint!==encodeFingerprint(fingerprint(c))) bad('CONFLICT','同一操作编号不可用于不同请求。');
           result = {...previous.result,code:'REPLAY',replayed:true,message:'已处理过此请求，未再次执行。'};
         } else if (c.op==='reset') {
           checkRole(c,'operator');
@@ -1115,7 +1186,7 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
           const check=audit(draft);
           if (!check.ok) bad('INTEGRITY','核对失败，本次操作已回滚。' + check.faults[0]);
           result={ok:true,code:'OK',...action,expired:expired.concat(action.expired??[])};
-          draft.requests.push({id:c.requestId,fingerprint:fingerprint(c),result});
+          draft.requests.push({id:c.requestId,fingerprint:encodeFingerprint(fingerprint(c)),result});
           book=draft; changed=true;
         }
       }
@@ -1167,8 +1238,8 @@ const Store = (() => {
       tx.onabort=()=>reject(tx.error || new Error('未能保存本地账本。'));
     });
   }
-  async function request(path,body) {
-    const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8000),
+  async function request(path,body,timeout=10000) {
+    const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(timeout),
       ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
     const data=await response.json();
     if (response.status>=500) throw new Error(data?.result?.message||'本机服务异常。');
@@ -1185,23 +1256,35 @@ const Store = (() => {
       req.onerror=()=>reject(req.error);
     });
   }
-  async function run(book,command=null) {
+  async function run(book,command=null,since='') {
     if (command && !E.canAct(command.role,command.op,command.actor))
       return {result:{ok:false,code:'ROLE',message:'该端无权执行此操作。'}};
     if (local) return fileRun(book,command);
-    if (!versionCheck) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
-    if ((await versionCheck).version!=='2.1.0') {
+    if (!versionCheck||command) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
+    const health=await versionCheck;
+    if (health.version!=='3.0.0'||health.storage!=='sqlite'||health.schema!==3) {
       versionCheck=null;
       return {result:{code:'OLD',message:'当前窗口连接的是旧版服务，请重新运行「启动沙盒.cmd」并使用新地址。'}};
     }
-    return command ? request('/api/act',{book,command}) : request('/api/state?book='+encodeURIComponent(book));
+    const path='/api/state?book='+encodeURIComponent(book)+(since?'&since='+encodeURIComponent(since):'');
+    const next=await (command?request('/api/act',{book,command}):request(path));
+    if (next.book&&!next.storage) {versionCheck=null;throw new Error('请使用 3.0.0 数据库服务。');}
+    return next;
   }
-  return Object.freeze({local,books,run});
+  async function database(action,data) {
+    if(local||!['check','backup','import'].includes(action)) throw new Error('请使用数据库版管理端。');
+    const reply=await request('/api/database/'+action,{role:'admin',data},90000);
+    if(!reply.ok) throw new Error(reply.result?.message||'数据库操作失败。');
+    return reply;
+  }
+  return Object.freeze({local,books,run,database});
 })();
 
 ;
 'use strict';
 const art = {
+  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  upload:'<path d="m7 8 5-5 5 5M12 3v12M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
   windows:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 8h18"/>',
   out:'<path d="M13 4h7v7m-9 2 9-9M9 5H5a1 1 0 0 0-1 1v13h14v-4"/>',
   desk:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.7"/>',
@@ -1361,7 +1444,7 @@ function header(v,u) {
   const actions={
     requester:addBook+`<button class="btn primary" data-action="create">${icon('add',19)}新建互助单</button>`,
     helper:`<button class="btn secondary" data-action="filter" data-id="accepted">${icon('list')}进行中任务</button><button class="btn primary" data-action="filter" data-id="waiting">${icon('receive')}查看待接单</button>`,
-    admin:link('rules','限额与规则','sliders')+link('ledger','流水对账','ledger')
+    admin:link('database','数据库','database')+link('rules','限额与规则','sliders')+link('ledger','流水对账','ledger')
   };
   return `<header class="top"><div class="wrap top-inner">
     <div class="brand">${logo}<div>同舟</div><span class="brand-sub">互助担保</span></div>
@@ -1370,8 +1453,8 @@ function header(v,u) {
   </div></header>
   <main id="main" class="wrap">
   <section class="page-title">
-   <div class="title-wrap"><h1>${({desk:roles[role][2],ledger:'流水对账',rules:'限额与规则',wallet:requester?'积分明细':'收入明细'})[u.page]}</h1>
-    <div class="clock-strip"><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
+   <div class="title-wrap"><h1>${({desk:roles[role][2],database:'数据库管理',ledger:'流水对账',rules:'限额与规则',wallet:requester?'积分明细':'收入明细'})[u.page]}</h1>
+    <div class="clock-strip"><span id="storage-state" class="storage-state ${Store.local?'offline':''}" title="${Store.local?'IndexedDB · 与数据库版相互独立':'SQLite · 数据库编号 '+escapeText(v.storage.instance.slice(0,8))}">${Store.local?'浏览器离线':'SQLite 已连接'}</span><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
    </div>
    <div class="actions page-actions">${u.page==='desk'?actions[role]:link('desk','返回'+roles[role][2],'left')+(u.page==='ledger'?`<button class="btn primary" data-action="export" ${!b.events.some(e=>e.lines.length)?'disabled':''}>${icon('download',17)}导出流水 CSV</button>`:'')}</div>
   </section>
@@ -1447,7 +1530,7 @@ function wallet(v) {
     }).join('')||empty(requester?'还没有积分变动':'还没有到账记录',requester?'下单冻结、放款和退回记录会显示在这里。':'订单放款后会显示在这里。','nav','返回'+roles[role][2],'desk')}</section>`;
 }
 function footer() {
-  return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'本地文件 · 当前浏览器独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
+  return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'离线文件 · 浏览器 IndexedDB 独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
 }
 function gauge(b) {
   const parts=[['#77DFC0',b.balances.available],['#F6C678',b.balances.frozen],['#83AEF3',b.balances.earned]];
@@ -1639,7 +1722,7 @@ function rules(v) {
   ${history.length?`<section class="panel admin-log"><h2>管理操作记录</h2>${history.map(e=>`<div><time>${E.beijingTime(e.time)}</time><strong>${E.ACTION[e.type]}</strong><span>${escapeText(e.note)}</span></div>`).join('')}</section>`:''}`;
 }
 function screen(v,u) {
-  const body=admin&&u.page==='ledger'?ledger(v,u):admin&&u.page==='rules'?rules(v):
+  const body=admin&&u.page==='database'?databaseView(v,u):admin&&u.page==='ledger'?ledger(v,u):admin&&u.page==='rules'?rules(v):
     !admin&&u.page==='wallet'?wallet(v):(admin?metrics(v):personal(v))+orderRows(v,u);
   return header(v,u)+body+footer();
 }
@@ -1718,6 +1801,66 @@ function forecast(v,input) {
 
 ;
 'use strict';
+// 页面上的数值来自当前账本的事务快照，全库检查与备份另列执行时间和范围。
+function databaseView(v,u) {
+  const b=v.book,s=v.storage;
+  const exportButton=`<button class="btn secondary" data-action="db-export">${icon('download',17)}导出当前账本</button>`;
+  if(Store.local) return `<section class="panel db-card db-offline">
+    <div class="db-heading">${icon('book',22)}<h2>当前使用浏览器离线账本</h2></div>
+    <p>「${escapeText(b.title)}」的 ${b.orders.length} 笔订单和 ${b.events.length} 条操作记录保存在本浏览器的 IndexedDB 中，未连接 SQLite。</p>
+    <h3>把当前账本带到数据库版</h3>
+    <ol><li>导出当前账本，妥善保管含凭证的 JSON 文件。</li><li>运行「启动沙盒.cmd」，打开新地址中的管理端。</li><li>进入「数据库」，选择「导入为新账本」。原离线账本保持不变。</li></ol>
+    ${exportButton}
+  </section>`;
+  const source=({demo:'内置示例',lab:'内置练习',new:'手动新建',legacy:'旧版迁移',import:'文件导入'})[s.source];
+  const records=[['订单','orders'],['操作记录','events'],['积分分录','entries'],['图片凭证','attachments']];
+  const result=u.dbReport;
+  const backup=u.dbBackup;
+  const info=result?`<div class="db-result" role="status"><b>${icon('checked',16)}全库核查通过</b>
+      <span>${E.beijingTime(result.at)} · ${num(result.books)} 本账 · ${num(result.orders)} 笔订单 · ${num(result.entries)} 条分录</span></div>`:'';
+  const copy=backup?`<div class="db-result" role="status"><b>${icon('checked',16)}备份已验证 · ${num(Math.ceil(backup.bytes/1024))} KB</b>
+      <code>data/backups/${escapeText(backup.name)}</code></div>`:'';
+  return `<section class="db-summary" aria-label="当前数据库">
+    <div class="db-id">
+      <div>${icon('database',23)}<strong>SQLite ${escapeText(s.sqlite)}</strong></div>
+      <span>库编号 ${escapeText(s.instance.slice(0,8))} · 结构 v${s.schema}</span>
+      <code>data/${escapeText(s.file)}</code>
+    </div>
+    <div class="panel db-stats">
+      <div class="db-heading"><h2>${escapeText(b.title)}</h2><span>${source} · 最近写入 ${E.beijingTime(s.savedAt)}</span></div>
+      <div class="db-counts">${records.map(([label,id])=>`<div><small>${label}</small><strong class="amt">${num(s.counts[id])}</strong></div>`).join('')}</div>
+    </div>
+  </section>
+  <div class="db-body">
+    <section class="panel db-card db-posted">
+      <div class="db-heading"><h2>当前账本核对</h2><span class="db-ok">${icon('checked',16)}差额 ${num(s.difference)} 积分</span></div>
+      <p>按期初 ${num(b.opening)} 积分和每条分录独立复算，逐项比对账户余额。</p>
+      <table aria-label="账户余额与分录复算"><thead><tr><th>账户</th><th>账户余额</th><th>分录复算</th><th>差额</th></tr></thead>
+        <tbody>${Object.entries(E.ACCOUNT).map(([code,name])=>`<tr><th scope="row">${name}</th><td>${num(b.balances[code])}</td><td>${num(s.posted[code])}</td><td class="plus">${num(b.balances[code]-s.posted[code])}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="db-foot"><span>冻结 ${num(b.balances.frozen)} = 待接单 ${num(s.waiting)} + 已接未结 ${num(s.pending)}</span>
+        <span>累计退回 ${num(s.returned)} 积分，已计入甲可用余额。</span></div>
+      <button class="textbtn" data-action="nav" data-id="ledger">查看积分流水 ${icon('right',15)}</button>
+    </section>
+    <section class="panel db-card db-actions">
+      <h2>全库检查与备份</h2>
+      <p>检查文件完整性、外键、凭证及所有账本的流水。备份包含全部账本和图片，生成后自动复核。</p>
+      <div class="actions"><button class="btn primary" data-action="db-check">${icon('shield',17)}核查数据库</button>
+        <button class="btn secondary" data-action="db-backup">${icon('database',17)}备份数据库</button></div>
+      ${info}${copy}
+      <div class="db-transfer"><h2>单本迁移</h2>
+        <p>使用同舟 JSON 文件，导入时另建账本。相同文件重复导入会打开已有副本。请妥善保管含凭证的文件。</p>
+        <div class="actions">${exportButton}<button class="btn secondary" data-action="db-import">${icon('upload',17)}导入为新账本</button>
+        <input id="import-file" hidden type="file" accept=".json,application/json" aria-label="选择同舟账本文件"></div>
+      </div>
+      <div class="db-status" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="db-caption">${icon('info',16)}<span>时间按北京时间显示，最近写入和全库检查使用本机实际时间。默认在运行目录的 data 文件夹保存，恢复命令见 README.md。</span></div>`;
+}
+
+;
+'use strict';
 (() => {
   const root=$('#root'), modal=$('#modal'), toast=$('#flash');
   let view, busy=false, reading=0, clockStart=0, timer, modalInfo=null, pending=null, counter=0;
@@ -1733,7 +1876,8 @@ function forecast(v,input) {
   }
   let key=addressBook()||(E.isBookId(queryBook)?queryBook:'demo');
   const ui={
-    page:'desk',selected:null,filter:'all',sort:'created',index:0,query:'',ledgerId:'',ledgerPage:0,replay:false,feedback:null,
+    page:admin&&new URLSearchParams(location.search).get('page')==='database'?'database':'desk',
+    dbReport:null,dbBackup:null,disconnected:false,selected:null,filter:'all',sort:'created',index:0,query:'',ledgerId:'',ledgerPage:0,replay:false,feedback:null,
     now:()=>view.now+Math.round(performance.now()-clockStart)
   };
   function flash(text,error=false) {
@@ -1781,9 +1925,10 @@ function forecast(v,input) {
     $('#forecast').innerHTML=forecast(view,$('#modal [name=amount]').value);
   }
   function adopt(next,reset=false) {
-    const updated=reset||!view||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
+    const updated=reset||ui.disconnected||!view||next.stamp!==view.stamp||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
       next.usage.today!==view.usage.today||next.audit.ok!==view.audit.ok;
-    view=next;clockStart=performance.now();
+    if (view?.storage?.instance!==next.storage?.instance) {ui.dbReport=null;ui.dbBackup=null;}
+    ui.disconnected=false;view=next;clockStart=performance.now();
     if (updated) {
       const focus=document.activeElement;
       const searchFocus=focus?.id==='query';
@@ -1801,8 +1946,11 @@ function forecast(v,input) {
     clockUpdate();
   }
   function networkError() {
+    ui.disconnected=true;
+    const badge=$('#storage-state');
+    if(badge){badge.classList.add('failed');badge.textContent='存储不可用';}
     const text=Store.local?'无法读写当前浏览器的本地账本。请允许此页面使用浏览器存储，或通过启动脚本使用本机服务。':
-      '无法连接本机服务。请确认启动窗口仍在运行，再重试。';
+      '无法读取数据库。请确认启动窗口仍在运行，或运行 node database-tools.cjs check 检查文件。';
     const conn=$('#connection');
     if (conn) {
       conn.hidden=false;
@@ -1817,11 +1965,14 @@ function forecast(v,input) {
     const request=++counter;
     reading=request;
     try {
-      const next=await Store.run(key);
+      const next=await Store.run(key,null,!force&&!ui.disconnected&&view?.book.id===key?view.stamp:'');
       if (request!==counter || busy) return;
+      if (next.unchanged&&view) {
+        view.now=next.now;clockStart=performance.now();clockUpdate();return;
+      }
       if (!next.book) {
         if(next.result.code==='OLD'){
-          view=null;root.innerHTML='<main class="startup"><h1>请启动三端版服务</h1><p>'+escapeText(next.result.message)+'</p><button class="btn primary" data-action="retry">重试</button></main>';return;
+          view=null;root.innerHTML='<main class="startup"><h1>请启动数据库版服务</h1><p>'+escapeText(next.result.message)+'</p><button class="btn primary" data-action="retry">重试</button></main>';return;
         }
         root.innerHTML=`<main class="startup"><h1>没有找到这个账本</h1><p>${escapeText(next.result.message)}</p><button class="btn primary" data-action="switch" data-id="demo">打开示例账本</button></main>`;
         view=null; return;
@@ -1958,6 +2109,64 @@ function forecast(v,input) {
       }
     }
   }
+  function downloadFile(data,type,name) {
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  async function databaseAction(action,file) {
+    if (!admin||busy||ui.page!=='database'||!view) return;
+    if (action==='import'&&!file) return;
+    busy=true;counter++;
+    const state=$('.db-status');
+    if (state) state.textContent='处理中，请稍候…';
+    for(const b of $$('button[data-action^="db-"]')) b.disabled=true;
+    let target,notice;
+    try {
+      if (action==='export') {
+        const current=await Store.run(key);
+        if(!current.book||!current.audit.ok) throw new Error('账本无法读取或未通过核对，未导出。');
+        adopt(current);
+        const data=JSON.stringify({format:'tongzhou.book.v1',book:current.book});
+        downloadFile(data,'application/json',`同舟_${key}_${current.usage.today}.tongzhou.json`);
+        return flash('已生成当前账本文件。文件包含凭证，请妥善保管。');
+      }
+      let data;
+      if(action==='import') {
+        if(file.size>32*1024*1024-1024) throw new Error('单本文件应小于 32 MB。大账本请使用 SQLite 整库备份。');
+        try {data=JSON.parse(await file.text());}
+        catch {throw new Error('无法读取 JSON，请选择从同舟管理端导出的账本文件。');}
+      }
+      const r=await Store.database(action,data);
+      if(action==='import') {
+        target=r.id;
+        notice=r.already?'已打开之前导入的账本，未重复创建。':'已导入并切换到新账本，原账本未更改。';
+        sync?.postMessage(target);
+      } else {
+        ui.dbReport=r;
+        if(action==='backup') ui.dbBackup=r;
+        render();
+        flash(action==='backup'?'所有账本已备份并核查通过。':'SQLite 文件、外键与各账本流水核查通过。');
+      }
+    } catch(err) {
+      if(action==='check') ui.dbReport=null;
+      const message=err.name==='TimeoutError'?'请求超时，请先检查本机服务及备份目录。':err.message;
+      if(!Store.local&&action!=='import'&&action!=='export') render();
+      flash(message||'操作未完成，请检查数据库。',true);
+    } finally {
+      busy=false;
+      if (state) state.textContent='';
+      for(const b of $$('button[data-action^="db-"]')) b.disabled=false;
+      if(deferredBook) {
+        const requested=deferredBook;deferredBook=null;
+        await switchBook(requested);
+      } else if(target) {
+        await switchBook(target);
+        if(view?.book.id===target) flash(notice);
+      } else if(!Store.local) await read();
+    }
+  }
   function csv(view,orderId='') {
     const esc=value=>{
       let s=String(value??'');
@@ -1976,10 +2185,7 @@ function forecast(v,input) {
       }
     }
     const data='\ufeff'+rows.map(row=>row.map(esc).join(',')).join('\r\n')+'\r\n';
-    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;
-    a.download=`同舟_${orderId||'全账'}_积分流水_${view.usage.today}.csv`;
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    downloadFile(data,'text/csv;charset=utf-8',`同舟_${orderId||'全账'}_积分流水_${view.usage.today}.csv`);
     flash(`已生成 ${rows.length-1} 条积分分录。`);
   }
   function int(value,label) {
@@ -2062,7 +2268,7 @@ function forecast(v,input) {
       if(win) {win.opener=null;event.preventDefault();close();}
       return;
     }
-    if (busy&&event.target.closest('a')) { event.preventDefault();return; }
+    if (busy&&event.target.closest('a:not([download])')) { event.preventDefault();return; }
     const button=event.target.closest('[data-action]');
     if (!button||busy) return;
     const {action,id}=button.dataset;
@@ -2071,8 +2277,10 @@ function forecast(v,input) {
       case 'remove-photo':$('#photo').value='';return selectPhoto($('#photo'));
       case 'switch':return switchBook(id);
       case 'retry':return read(true);
+      case 'db-export':case 'db-backup':case 'db-check':return databaseAction(action.slice(3));
+      case 'db-import':if(admin&&!Store.local) $('#import-file')?.click();return;
       case 'nav':
-        if (!(admin?['desk','rules','ledger']:['desk','wallet']).includes(id)) return;
+        if (!(admin?['desk','rules','ledger','database']:['desk','wallet']).includes(id)) return;
         ui.page=id;ui.feedback=null;
         if (id==='ledger') {ui.ledgerId='';ui.ledgerPage=0;ui.replay=false;}
         break;
@@ -2111,6 +2319,10 @@ function forecast(v,input) {
   });
   document.addEventListener('change',e=>{
     const el=e.target;
+    if (el.id==='import-file') {
+      const file=el.files[0];el.value='';
+      return databaseAction('import',file);
+    }
     if (el.id==='photo') return selectPhoto(el);
     if (el.id==='ledger-order') {ui.ledgerId=el.value;ui.ledgerPage=0;render();}
     if (['seconds','timeoutSec'].includes(el.name)) $('#custom-seconds').hidden=el.value!=='custom';

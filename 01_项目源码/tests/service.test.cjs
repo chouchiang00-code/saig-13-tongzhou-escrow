@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
+const {FILE}=require('../database.cjs');
 const {createService,start}=require('../server.cjs');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function fixture(t) {
@@ -15,7 +16,7 @@ async function fixture(t) {
   t.after(async()=>{
     await stop();
     if (path.dirname(home)!==__dirname||!path.basename(home).startsWith('本机 13 独立测试-')) throw new Error('测试目录异常。');
-    for(const f of ['tongzhou.sqlite','tongzhou.sqlite-shm','tongzhou.sqlite-wal']) {
+    for(const f of [FILE,FILE+'-shm',FILE+'-wal']) {
       const file=path.join(home,f);if(fs.existsSync(file))fs.unlinkSync(file);
     }
     fs.rmdirSync(home);
@@ -61,17 +62,18 @@ test('14 共用操作编号仅冻结一次，独立并发受每日上限约束',
 });
 test('15 不刷新页面，服务端到期扫描自动退款，随后接单失败',async t=>{
   const f=await fixture(t);const o=(await f.create(17,1)).result.orderId;
-  const db=new DatabaseSync(path.join(f.home,'tongzhou.sqlite'),{readOnly:true});
+  const db=new DatabaseSync(path.join(f.home,FILE),{readOnly:true});
   let stored;
   try {
     const until=Date.now()+5500;
     do {
       await pause(200);
-      stored=JSON.parse(db.prepare('SELECT data FROM books WHERE id=?').get('lab').data);
-    } while(stored.orders[0].state!=='refunded' && Date.now()<until);
+      stored=db.prepare(`SELECT o.state,o.outcome,a.balance AS available FROM orders o
+        JOIN accounts a ON a.book_id=o.book_id AND a.code='available' WHERE o.book_id=? AND o.id=?`).get('lab',o);
+    } while(stored.state!=='refunded' && Date.now()<until);
   } finally {db.close();}
-  assert.equal(stored.orders[0].outcome,'expire');
-  assert.equal(stored.balances.available,100);
+  assert.equal(stored.outcome,'expire');
+  assert.equal(stored.available,100);
   assert.equal((await f.accept(o)).result.code,'CLOSED');
 });
 test('16 真实 HTTP 的跨日、争议暂停、人工退款与重启恢复',async t=>{
@@ -92,7 +94,8 @@ test('17 本机回环、跨源拒绝、静态入口白名单与独立账本隔�
   assert.match(f.base,/^http:\/\/127\.0\.0\.1:/);
   const page=await fetch(f.base);assert.equal(page.status,200);assert.match(await page.text(),/互助单担保结算/);
   assert.equal((await fetch(f.base+'data/tongzhou.sqlite')).status,404);
-  assert.equal((await fetch(f.base+'server.cjs')).status,404);
+  for(const name of ['server.cjs','data/'+FILE,'schema.sql','database.cjs','data/backups/'])
+    assert.equal((await fetch(f.base+name)).status,404);
   assert.equal((await fetch(f.base+'api/act',{method:'POST',body:'{}'})).status,415);
   assert.equal((await fetch(f.base+'api/act',{method:'POST',headers:{Origin:'http://untrusted.invalid','Content-Type':'application/json'},body:'{}'})).status,403);
   const create=await f.post({op:'new',actor:'operator',title:'临时账本',opening:321},'b_case');
@@ -115,7 +118,7 @@ test('18 本机端口已用时另选空闲端口，两个目录不串账',async 
   } finally {
     await new Promise(resolve=>{other.close(resolve);other.closeAllConnections();});
     if (path.dirname(folder)!==__dirname||!path.basename(folder).startsWith('standby-')) throw Error('测试目录异常。');
-    for (const f of ['tongzhou.sqlite','tongzhou.sqlite-shm','tongzhou.sqlite-wal']) {
+    for (const f of [FILE,FILE+'-shm',FILE+'-wal']) {
       const file=path.join(folder,f);if(fs.existsSync(file))fs.unlinkSync(file);
     }
     fs.rmdirSync(folder);

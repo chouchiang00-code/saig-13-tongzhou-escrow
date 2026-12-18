@@ -1,5 +1,7 @@
 'use strict';
 const art = {
+  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  upload:'<path d="m7 8 5-5 5 5M12 3v12M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
   windows:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 8h18"/>',
   out:'<path d="M13 4h7v7m-9 2 9-9M9 5H5a1 1 0 0 0-1 1v13h14v-4"/>',
   desk:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.7"/>',

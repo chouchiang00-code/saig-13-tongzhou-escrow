@@ -1,5 +1,5 @@
 'use strict';
-const {DatabaseSync} = require('node:sqlite');
+const {LedgerDatabase,FILE,VERSION:SCHEMA} = require('./database.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -7,45 +7,17 @@ const {spawn} = require('node:child_process');
 const Engine = require('./src/engine.js');
 
 const HOST='127.0.0.1';
-const VERSION='2.1.0';
-function database(folder) {
-  fs.mkdirSync(folder,{recursive:true});
-  const db = new DatabaseSync(path.join(folder,'tongzhou.sqlite'));
-  db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY, data TEXT NOT NULL, next_due INTEGER);');
-  const get = db.prepare('SELECT data FROM books WHERE id=?');
-  const put = db.prepare('INSERT INTO books(id,data,next_due) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,next_due=excluded.next_due');
-  const due = db.prepare('SELECT id FROM books WHERE next_due IS NOT NULL AND next_due<=?');
-  const list = db.prepare('SELECT data FROM books ORDER BY rowid');
-  function run(key, command = null) {
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const row = get.get(key);
-      const tx = Engine.dispatch(row && JSON.parse(row.data),key,command);
-      if (tx.changed) {
-        const book=tx.book;
-        const next = book.orders.reduce((t,o) => o.state==='waiting' ? Math.min(t,o.deadline-book.offset) : t,Infinity);
-        put.run(key,JSON.stringify(book),Number.isFinite(next)?next:null);
-      }
-      db.exec('COMMIT');
-      return tx.view;
-    } catch (error) {
-      db.exec('ROLLBACK');
-      throw error;
-    }
-  }
-  run('demo'); run('lab');
-  function sweep() {
-    for (const {id} of due.all(Date.now())) {
-      try { run(id); } catch { console.error('无法检查某一账本到期时间，请核查本地账本文件。'); }
-    }
-  }
-  const timer = setInterval(sweep,500); timer.unref();
-  return {run,books:()=>list.all().map(row=>Engine.summary(JSON.parse(row.data))),
-    close:()=>{clearInterval(timer); db.close();}};
-}
+const VERSION='3.0.0';
+const databaseOps=new Set(['/api/database/check','/api/database/backup','/api/database/import']);
 
 function createService(folder=path.join(__dirname,'data')) {
-  const local = database(folder);
+  const local = new LedgerDatabase(folder);
+  const sweep=()=>{
+    try {local.sweep();} catch {console.error('到期检查失败。请核查数据库及目录权限。');}
+  };
+  sweep();
+  const timer=setInterval(sweep,500);
+  timer.unref();
   const server=http.createServer({requestTimeout:10000,headersTimeout:10000}, async (req,res) => {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Cross-Origin-Resource-Policy','same-origin');
@@ -74,26 +46,43 @@ function createService(folder=path.join(__dirname,'data')) {
           send(200,fs.readFileSync(path.join(__dirname,'index.html')),'text/html; charset=utf-8'); return;
         }
         if (u.pathname==='/favicon.ico') return send(204,'','image/x-icon');
-        if (u.pathname==='/api/health') return send(200,{app:'tongzhou-13',version:VERSION});
+        if (u.pathname==='/api/health') return send(200,{app:'tongzhou-13',version:VERSION,storage:'sqlite',schema:SCHEMA,sqlite:local.sqlite,instance:local.instance,file:FILE});
         if (u.pathname==='/api/books') return send(200,{books:local.books()});
         if (u.pathname==='/api/state') {
           const key=u.searchParams.get('book')??'demo';
           if (!Engine.isBookId(key)) return error(400,'INVALID','账本编号无效。');
-          const result=local.run(key);
-          return send(result.book?200:404,result);
+          const result=local.run(key,null,u.searchParams.get('since'));
+          return send(result.book||result.unchanged?200:404,result);
         }
       }
-      if (req.method==='POST' && u.pathname==='/api/act') {
+      if (req.method==='POST' && (u.pathname==='/api/act'||databaseOps.has(u.pathname))) {
         if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))
           return error(415,'FORMAT','请发送 JSON 数据。');
-        let raw='';
+        const limit=u.pathname==='/api/database/import'?32*1024*1024:116384;
+        if(Number(req.headers['content-length'])>limit) return error(413,'TOO_LARGE','本次请求超出大小限制。');
+        let bytes=0,raw='';
         req.setEncoding('utf8');
         for await (const chunk of req) {
-          raw += chunk;
-          if (raw.length>116384) return error(413,'TOO_LARGE','单次请求过长。');
+          bytes+=Buffer.byteLength(chunk);
+          if (bytes>limit) return error(413,'TOO_LARGE','本次请求超出大小限制。');
+          raw+=chunk;
         }
         let body;
         try { body=JSON.parse(raw); } catch {return error(400,'FORMAT','JSON 格式错误。');}
+        if (databaseOps.has(u.pathname)) {
+          if (body?.role!=='admin') return error(403,'ROLE','请通过管理端操作数据库。');
+          if(u.pathname==='/api/database/check') return send(200,local.check());
+          if(u.pathname==='/api/database/backup') return send(200,local.backup());
+          if(body.data?.format!=='tongzhou.book.v1' || !body.data.book)
+            return error(400,'FORMAT','请选择从管理端导出的同舟账本 JSON 文件。');
+          try {
+            const info=local.importBook(body.data.book);
+            return send(200,{ok:true,...info});
+          } catch(e) {
+            if(e.code==='ERR_SQLITE_ERROR' && e.errcode!==19 && (e.errcode&255)!==19) throw e;
+            return error(422,'INVALID_BOOK','账本格式或流水核对失败，导入已撤销，原账本未更改。');
+          }
+        }
         if (!Engine.isBookId(body?.book) || !body?.command || typeof body.command!=='object' ||
             Array.isArray(body.command) || typeof body.command.op!=='string')
           return error(400,'INVALID','请指定账本和操作。');
@@ -108,7 +97,7 @@ function createService(folder=path.join(__dirname,'data')) {
       if (!res.headersSent) error(500,'STORAGE','本地服务异常。请检查文件、磁盘可用空间与写权限后重试。');
     }
   });
-  server.on('close',local.close);
+  server.on('close',()=>{clearInterval(timer);local.close();});
   return server;
 }
 function start(server,port=8013) {
@@ -137,7 +126,7 @@ if (require.main===module) {
     const stop=()=>{server.close();server.closeAllConnections();};
     process.on('SIGINT',stop); process.on('SIGTERM',stop);
     start(server,port).then(url=>{
-      console.log('同舟 · 三端互助担保沙盒（仅虚拟积分）\n发单端 '+url+'?role=requester\n接单端 '+url+'?role=helper\n管理端 '+url+'?role=admin'+'\n请保持窗口开启。按 Ctrl+C 停止本机服务。');
+      console.log('同舟 · 三端互助担保沙盒 v'+VERSION+'（仅虚拟积分）\nSQLite 数据库 '+path.join(folder,FILE)+'\n发单端 '+url+'?role=requester\n接单端 '+url+'?role=helper\n管理端 '+url+'?role=admin\n数据库 '+url+'?role=admin&page=database'+'\n请保持窗口开启。按 Ctrl+C 停止本机服务。');
       if (args.includes('--open') && !args.includes('--no-open') && process.platform==='win32') {
         const open = spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{detached:true,stdio:'ignore',windowsHide:true});
         open.on('error',()=>console.log('请手动打开以上地址。')); open.unref();

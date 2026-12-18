@@ -14,7 +14,8 @@
   }
   let key=addressBook()||(E.isBookId(queryBook)?queryBook:'demo');
   const ui={
-    page:'desk',selected:null,filter:'all',sort:'created',index:0,query:'',ledgerId:'',ledgerPage:0,replay:false,feedback:null,
+    page:admin&&new URLSearchParams(location.search).get('page')==='database'?'database':'desk',
+    dbReport:null,dbBackup:null,disconnected:false,selected:null,filter:'all',sort:'created',index:0,query:'',ledgerId:'',ledgerPage:0,replay:false,feedback:null,
     now:()=>view.now+Math.round(performance.now()-clockStart)
   };
   function flash(text,error=false) {
@@ -62,9 +63,10 @@
     $('#forecast').innerHTML=forecast(view,$('#modal [name=amount]').value);
   }
   function adopt(next,reset=false) {
-    const updated=reset||!view||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
+    const updated=reset||ui.disconnected||!view||next.stamp!==view.stamp||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
       next.usage.today!==view.usage.today||next.audit.ok!==view.audit.ok;
-    view=next;clockStart=performance.now();
+    if (view?.storage?.instance!==next.storage?.instance) {ui.dbReport=null;ui.dbBackup=null;}
+    ui.disconnected=false;view=next;clockStart=performance.now();
     if (updated) {
       const focus=document.activeElement;
       const searchFocus=focus?.id==='query';
@@ -82,8 +84,11 @@
     clockUpdate();
   }
   function networkError() {
+    ui.disconnected=true;
+    const badge=$('#storage-state');
+    if(badge){badge.classList.add('failed');badge.textContent='存储不可用';}
     const text=Store.local?'无法读写当前浏览器的本地账本。请允许此页面使用浏览器存储，或通过启动脚本使用本机服务。':
-      '无法连接本机服务。请确认启动窗口仍在运行，再重试。';
+      '无法读取数据库。请确认启动窗口仍在运行，或运行 node database-tools.cjs check 检查文件。';
     const conn=$('#connection');
     if (conn) {
       conn.hidden=false;
@@ -98,11 +103,14 @@
     const request=++counter;
     reading=request;
     try {
-      const next=await Store.run(key);
+      const next=await Store.run(key,null,!force&&!ui.disconnected&&view?.book.id===key?view.stamp:'');
       if (request!==counter || busy) return;
+      if (next.unchanged&&view) {
+        view.now=next.now;clockStart=performance.now();clockUpdate();return;
+      }
       if (!next.book) {
         if(next.result.code==='OLD'){
-          view=null;root.innerHTML='<main class="startup"><h1>请启动三端版服务</h1><p>'+escapeText(next.result.message)+'</p><button class="btn primary" data-action="retry">重试</button></main>';return;
+          view=null;root.innerHTML='<main class="startup"><h1>请启动数据库版服务</h1><p>'+escapeText(next.result.message)+'</p><button class="btn primary" data-action="retry">重试</button></main>';return;
         }
         root.innerHTML=`<main class="startup"><h1>没有找到这个账本</h1><p>${escapeText(next.result.message)}</p><button class="btn primary" data-action="switch" data-id="demo">打开示例账本</button></main>`;
         view=null; return;
@@ -239,6 +247,64 @@
       }
     }
   }
+  function downloadFile(data,type,name) {
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  async function databaseAction(action,file) {
+    if (!admin||busy||ui.page!=='database'||!view) return;
+    if (action==='import'&&!file) return;
+    busy=true;counter++;
+    const state=$('.db-status');
+    if (state) state.textContent='处理中，请稍候…';
+    for(const b of $$('button[data-action^="db-"]')) b.disabled=true;
+    let target,notice;
+    try {
+      if (action==='export') {
+        const current=await Store.run(key);
+        if(!current.book||!current.audit.ok) throw new Error('账本无法读取或未通过核对，未导出。');
+        adopt(current);
+        const data=JSON.stringify({format:'tongzhou.book.v1',book:current.book});
+        downloadFile(data,'application/json',`同舟_${key}_${current.usage.today}.tongzhou.json`);
+        return flash('已生成当前账本文件。文件包含凭证，请妥善保管。');
+      }
+      let data;
+      if(action==='import') {
+        if(file.size>32*1024*1024-1024) throw new Error('单本文件应小于 32 MB。大账本请使用 SQLite 整库备份。');
+        try {data=JSON.parse(await file.text());}
+        catch {throw new Error('无法读取 JSON，请选择从同舟管理端导出的账本文件。');}
+      }
+      const r=await Store.database(action,data);
+      if(action==='import') {
+        target=r.id;
+        notice=r.already?'已打开之前导入的账本，未重复创建。':'已导入并切换到新账本，原账本未更改。';
+        sync?.postMessage(target);
+      } else {
+        ui.dbReport=r;
+        if(action==='backup') ui.dbBackup=r;
+        render();
+        flash(action==='backup'?'所有账本已备份并核查通过。':'SQLite 文件、外键与各账本流水核查通过。');
+      }
+    } catch(err) {
+      if(action==='check') ui.dbReport=null;
+      const message=err.name==='TimeoutError'?'请求超时，请先检查本机服务及备份目录。':err.message;
+      if(!Store.local&&action!=='import'&&action!=='export') render();
+      flash(message||'操作未完成，请检查数据库。',true);
+    } finally {
+      busy=false;
+      if (state) state.textContent='';
+      for(const b of $$('button[data-action^="db-"]')) b.disabled=false;
+      if(deferredBook) {
+        const requested=deferredBook;deferredBook=null;
+        await switchBook(requested);
+      } else if(target) {
+        await switchBook(target);
+        if(view?.book.id===target) flash(notice);
+      } else if(!Store.local) await read();
+    }
+  }
   function csv(view,orderId='') {
     const esc=value=>{
       let s=String(value??'');
@@ -257,10 +323,7 @@
       }
     }
     const data='\ufeff'+rows.map(row=>row.map(esc).join(',')).join('\r\n')+'\r\n';
-    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;
-    a.download=`同舟_${orderId||'全账'}_积分流水_${view.usage.today}.csv`;
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    downloadFile(data,'text/csv;charset=utf-8',`同舟_${orderId||'全账'}_积分流水_${view.usage.today}.csv`);
     flash(`已生成 ${rows.length-1} 条积分分录。`);
   }
   function int(value,label) {
@@ -343,7 +406,7 @@
       if(win) {win.opener=null;event.preventDefault();close();}
       return;
     }
-    if (busy&&event.target.closest('a')) { event.preventDefault();return; }
+    if (busy&&event.target.closest('a:not([download])')) { event.preventDefault();return; }
     const button=event.target.closest('[data-action]');
     if (!button||busy) return;
     const {action,id}=button.dataset;
@@ -352,8 +415,10 @@
       case 'remove-photo':$('#photo').value='';return selectPhoto($('#photo'));
       case 'switch':return switchBook(id);
       case 'retry':return read(true);
+      case 'db-export':case 'db-backup':case 'db-check':return databaseAction(action.slice(3));
+      case 'db-import':if(admin&&!Store.local) $('#import-file')?.click();return;
       case 'nav':
-        if (!(admin?['desk','rules','ledger']:['desk','wallet']).includes(id)) return;
+        if (!(admin?['desk','rules','ledger','database']:['desk','wallet']).includes(id)) return;
         ui.page=id;ui.feedback=null;
         if (id==='ledger') {ui.ledgerId='';ui.ledgerPage=0;ui.replay=false;}
         break;
@@ -392,6 +457,10 @@
   });
   document.addEventListener('change',e=>{
     const el=e.target;
+    if (el.id==='import-file') {
+      const file=el.files[0];el.value='';
+      return databaseAction('import',file);
+    }
     if (el.id==='photo') return selectPhoto(el);
     if (el.id==='ledger-order') {ui.ledgerId=el.value;ui.ledgerPage=0;render();}
     if (['seconds','timeoutSec'].includes(el.name)) $('#custom-seconds').hidden=el.value!=='custom';

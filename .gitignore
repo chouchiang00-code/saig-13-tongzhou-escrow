@@ -1,5 +1,8 @@
 # Local runtime data and attachments
 data/
+backups/
+*.tongzhou.json
+*.sqlite3*
 *.sqlite*
 *.db
 *.db-*

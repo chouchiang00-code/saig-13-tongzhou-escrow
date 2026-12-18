@@ -31,8 +31,8 @@ const Store = (() => {
       tx.onabort=()=>reject(tx.error || new Error('未能保存本地账本。'));
     });
   }
-  async function request(path,body) {
-    const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8000),
+  async function request(path,body,timeout=10000) {
+    const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(timeout),
       ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
     const data=await response.json();
     if (response.status>=500) throw new Error(data?.result?.message||'本机服务异常。');
@@ -49,16 +49,26 @@ const Store = (() => {
       req.onerror=()=>reject(req.error);
     });
   }
-  async function run(book,command=null) {
+  async function run(book,command=null,since='') {
     if (command && !E.canAct(command.role,command.op,command.actor))
       return {result:{ok:false,code:'ROLE',message:'该端无权执行此操作。'}};
     if (local) return fileRun(book,command);
-    if (!versionCheck) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
-    if ((await versionCheck).version!=='2.1.0') {
+    if (!versionCheck||command) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
+    const health=await versionCheck;
+    if (health.version!=='3.0.0'||health.storage!=='sqlite'||health.schema!==3) {
       versionCheck=null;
       return {result:{code:'OLD',message:'当前窗口连接的是旧版服务，请重新运行「启动沙盒.cmd」并使用新地址。'}};
     }
-    return command ? request('/api/act',{book,command}) : request('/api/state?book='+encodeURIComponent(book));
+    const path='/api/state?book='+encodeURIComponent(book)+(since?'&since='+encodeURIComponent(since):'');
+    const next=await (command?request('/api/act',{book,command}):request(path));
+    if (next.book&&!next.storage) {versionCheck=null;throw new Error('请使用 3.0.0 数据库服务。');}
+    return next;
   }
-  return Object.freeze({local,books,run});
+  async function database(action,data) {
+    if(local||!['check','backup','import'].includes(action)) throw new Error('请使用数据库版管理端。');
+    const reply=await request('/api/database/'+action,{role:'admin',data},90000);
+    if(!reply.ok) throw new Error(reply.result?.message||'数据库操作失败。');
+    return reply;
+  }
+  return Object.freeze({local,books,run,database});
 })();

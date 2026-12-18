@@ -1,21 +1,24 @@
-同舟 · 互助单担保结算沙盒 v2.1.0
+同舟 · 互助单担保结算沙盒 数据库版 v3.0.0
 
 Windows 版本无需安装项目依赖，不需要账号或密钥。直接双击“启动沙盒.cmd”。
-有 Node.js 24 时，服务仅监听 127.0.0.1。默认端口 8013，已占用时另选本机空闲端口。
-缺少可用的 Node.js 时，启动脚本直接打开同目录 index.html，使用浏览器独立账本。可在页面顶部切换端，或用「多窗演示」打开同一账本的其他端。
+请使用支持 node:sqlite 的 Node.js 24。服务仅监听 127.0.0.1。默认端口 8013，已占用时另选本机空闲端口。
+页面顶部应显示「SQLite 已连接」。双击 index.html 进入独立的浏览器离线账本。可在页面顶部切换端，或用「多窗演示」打开同一账本的其他端。
 
 在本目录内运行的示例命令
 
 node server.cjs
 node server.cjs --port 0 --data ".\演示 账本" --open
 node server.cjs --port 8013 --data ".\data"
+node database-tools.cjs check
+node database-tools.cjs backup
 node build.cjs --check
 
 --port 0 自动选择空闲端口。--data 指定专用可写目录，默认是本目录的 data。
 --open 请求 Windows 默认浏览器打开本地页面。--no-open 可用于命令行启动核验。
 --file 可作为启动脚本的首个参数直接进入浏览器文件模式。
 
-本地数据和浏览器数据分开保存，不会自动合并或同步。服务运行时请保持窗口开启。
+默认数据库在 data/tongzhou-v3.sqlite，整库备份在 data/backups。升级旧库与恢复步骤见「数据库使用与验收.md」。
+数据库和浏览器数据分开保存，不会自动合并或同步。服务运行时请保持窗口开启。
 请勿使用真名、支付账号等真实个人信息。仅作演示的积分不可交易、提现或兑换。
 
 项目验证环境

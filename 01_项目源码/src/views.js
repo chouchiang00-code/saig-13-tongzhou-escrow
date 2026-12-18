@@ -48,7 +48,7 @@ function header(v,u) {
   const actions={
     requester:addBook+`<button class="btn primary" data-action="create">${icon('add',19)}新建互助单</button>`,
     helper:`<button class="btn secondary" data-action="filter" data-id="accepted">${icon('list')}进行中任务</button><button class="btn primary" data-action="filter" data-id="waiting">${icon('receive')}查看待接单</button>`,
-    admin:link('rules','限额与规则','sliders')+link('ledger','流水对账','ledger')
+    admin:link('database','数据库','database')+link('rules','限额与规则','sliders')+link('ledger','流水对账','ledger')
   };
   return `<header class="top"><div class="wrap top-inner">
     <div class="brand">${logo}<div>同舟</div><span class="brand-sub">互助担保</span></div>
@@ -57,8 +57,8 @@ function header(v,u) {
   </div></header>
   <main id="main" class="wrap">
   <section class="page-title">
-   <div class="title-wrap"><h1>${({desk:roles[role][2],ledger:'流水对账',rules:'限额与规则',wallet:requester?'积分明细':'收入明细'})[u.page]}</h1>
-    <div class="clock-strip"><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
+   <div class="title-wrap"><h1>${({desk:roles[role][2],database:'数据库管理',ledger:'流水对账',rules:'限额与规则',wallet:requester?'积分明细':'收入明细'})[u.page]}</h1>
+    <div class="clock-strip"><span id="storage-state" class="storage-state ${Store.local?'offline':''}" title="${Store.local?'IndexedDB · 与数据库版相互独立':'SQLite · 数据库编号 '+escapeText(v.storage.instance.slice(0,8))}">${Store.local?'浏览器离线':'SQLite 已连接'}</span><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
    </div>
    <div class="actions page-actions">${u.page==='desk'?actions[role]:link('desk','返回'+roles[role][2],'left')+(u.page==='ledger'?`<button class="btn primary" data-action="export" ${!b.events.some(e=>e.lines.length)?'disabled':''}>${icon('download',17)}导出流水 CSV</button>`:'')}</div>
   </section>
@@ -134,7 +134,7 @@ function wallet(v) {
     }).join('')||empty(requester?'还没有积分变动':'还没有到账记录',requester?'下单冻结、放款和退回记录会显示在这里。':'订单放款后会显示在这里。','nav','返回'+roles[role][2],'desk')}</section>`;
 }
 function footer() {
-  return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'本地文件 · 当前浏览器独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
+  return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'离线文件 · 浏览器 IndexedDB 独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
 }
 function gauge(b) {
   const parts=[['#77DFC0',b.balances.available],['#F6C678',b.balances.frozen],['#83AEF3',b.balances.earned]];
@@ -326,7 +326,7 @@ function rules(v) {
   ${history.length?`<section class="panel admin-log"><h2>管理操作记录</h2>${history.map(e=>`<div><time>${E.beijingTime(e.time)}</time><strong>${E.ACTION[e.type]}</strong><span>${escapeText(e.note)}</span></div>`).join('')}</section>`:''}`;
 }
 function screen(v,u) {
-  const body=admin&&u.page==='ledger'?ledger(v,u):admin&&u.page==='rules'?rules(v):
+  const body=admin&&u.page==='database'?databaseView(v,u):admin&&u.page==='ledger'?ledger(v,u):admin&&u.page==='rules'?rules(v):
     !admin&&u.page==='wallet'?wallet(v):(admin?metrics(v):personal(v))+orderRows(v,u);
   return header(v,u)+body+footer();
 }

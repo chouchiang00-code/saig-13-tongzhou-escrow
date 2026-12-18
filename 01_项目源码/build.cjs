@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const read=file=>fs.readFileSync(path.join(__dirname,'src',file),'utf8').replaceAll('\r\n','\n');
-const script=['engine','store','icons','diagram','views','app'].map(id=>read(id+'.js')).join('\n;\n');
+const script=['engine','store','icons','diagram','views','database-view','app'].map(id=>read(id+'.js')).join('\n;\n');
 const style=read('style.css');
 if (/<\/script/i.test(script) || /<\/style/i.test(style)) throw new Error('Illegal inline end tag');
 const digest='sha256-'+createHash('sha256').update(script,'utf8').digest('base64');

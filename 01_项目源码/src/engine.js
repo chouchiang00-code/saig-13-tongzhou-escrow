@@ -359,7 +359,7 @@
     return {result, book:snapshot, now, usage:quota, points:points(book,now,quota), audit:audit(book)};
   }
   // 调用方保证在同一个 SQLite / IndexedDB 写事务内读取、运行、保存。
-  function dispatch(original, key, command, wall=Date.now()) {
+  function dispatch(original, key, command, wall=Date.now(), encodeFingerprint=s=>s) {
     let book = original, changed = false, result;
     if (!isBookId(key)) return {book:null,changed:false,view:{result:{ok:false,code:'INVALID',message:'账本编号无效。'}}};
     try {
@@ -392,7 +392,7 @@
         if (typeof c.requestId!=='string' || !/^[a-zA-Z0-9_-]{1,96}$/.test(c.requestId)) bad('INVALID','缺少有效的操作编号。');
         const previous = book.requests.find(r=>r.id===c.requestId);
         if (previous) {
-          if (previous.fingerprint!==fingerprint(c)) bad('CONFLICT','同一操作编号不可用于不同请求。');
+          if (previous.fingerprint!==encodeFingerprint(fingerprint(c))) bad('CONFLICT','同一操作编号不可用于不同请求。');
           result = {...previous.result,code:'REPLAY',replayed:true,message:'已处理过此请求，未再次执行。'};
         } else if (c.op==='reset') {
           checkRole(c,'operator');
@@ -407,7 +407,7 @@
           const check=audit(draft);
           if (!check.ok) bad('INTEGRITY','核对失败，本次操作已回滚。' + check.faults[0]);
           result={ok:true,code:'OK',...action,expired:expired.concat(action.expired??[])};
-          draft.requests.push({id:c.requestId,fingerprint:fingerprint(c),result});
+          draft.requests.push({id:c.requestId,fingerprint:encodeFingerprint(fingerprint(c)),result});
           book=draft; changed=true;
         }
       }
