@@ -46,6 +46,21 @@
   function detailOnMobile() {
     if (matchMedia('(max-width: 880px)').matches) $('#detail')?.scrollIntoView({block:'start'});
   }
+  // 只更新新单草稿的数字，保留已填事项、积分、时限和光标。确认放款、裁决等
+  // 针对已有订单的操作始终使用打开弹窗时的版本，由引擎拒绝过期操作。
+  function refreshDraft() {
+    if (!view || !modal.open || !['create','again'].includes(modalInfo?.action)) return;
+    if (modalInfo.epoch!==view.book.epoch) {
+      $('#quota-preview').textContent='当前账本已重置';
+      $('#forecast').textContent='旧草稿不能提交。请保存填写内容后重新打开下单窗口。';
+      return;
+    }
+    // 上次提交的响应可能丢失。保留原版本和请求编号，重试时才能识别同一笔。
+    if (!pending) modalInfo.version=view.book.events.length;
+    if (modalInfo.quotaError && $('#modal .form-error').textContent===modalInfo.quotaError) formError('');
+    $('#quota-preview').innerHTML=quotaPreview(view);
+    $('#forecast').innerHTML=forecast(view,$('#modal [name=amount]').value);
+  }
   function adopt(next,reset=false) {
     const updated=reset||!view||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
       next.usage.today!==view.usage.today||next.audit.ok!==view.audit.ok;
@@ -57,6 +72,7 @@
       const form=$('#limits-form');
       const draft=!reset&&form?.dataset.edited?new FormData(form):null;
       render();
+      refreshDraft();
       if (selection && $('#query')) {$('#query').focus({preventScroll:true});$('#query').setSelectionRange(...selection);}
       if (draft && $('#limits-form')) {
         const f=$('#limits-form');f.dataset.edited='1';
@@ -140,7 +156,7 @@
     modalInfo=data;modal.innerHTML=body;
     if (!modal.open) modal.showModal();
     modal.scrollTop=0;
-    if ($('#forecast')) $('#forecast').innerHTML=forecast(view,$('[name=amount]').value);
+    refreshDraft();
   }
   async function show(action,id) {
     if (!view) return;
@@ -164,6 +180,7 @@
     const context=modal.open?modalInfo:null;
     const target=newKey||key;
     if (!E.canAct(role,data.op,data.actor)) return formError('当前端不能执行此操作。');
+    if (data.op==='create' && context?.epoch!==view.book.epoch) return formError('账本已重置，请重新打开下单窗口。');
     const payload={...data,role,epoch:context?.epoch??view.book.epoch,version:context?.version??view.book.events.length};
     const fingerprint=JSON.stringify([target,payload]);
     if (pending?.fingerprint!==fingerprint) pending={fingerprint,requestId:crypto.randomUUID()};
@@ -186,9 +203,16 @@
         adopt(next,true);return;
       }
       if (!r.ok) {
+        if (data.op==='create' && r.code==='STALE') {
+          // 若到期退款等操作先于本次提交生效，保留表单，明确要求重新提交。
+          adopt(next,true);
+          if (context.epoch===next.book.epoch) formError('账本刚刚更新，本次未下单。请核对最新余额和限额后再次提交。');
+          return;
+        }
         const stale=['STALE','CLOSED','IN_REVIEW','NOT_FOUND'].includes(r.code);
         if (stale) close();
         adopt(next,stale);
+        if (data.op==='create' && ['SINGLE_LIMIT','DAILY_LIMIT','INSUFFICIENT'].includes(r.code)) context.quotaError=r.message;
         if (stale) flash(r.message,true); else formError(r.message);
         return;
       }
@@ -334,7 +358,9 @@
         if (id==='ledger') {ui.ledgerId='';ui.ledgerPage=0;ui.replay=false;}
         break;
       case 'sort':ui.sort=ui.sort==='updated'?'created':'updated';ui.index=0;break;
-      case 'filter':ui.filter=id;ui.index=0;ui.feedback=null;break;
+      case 'filter':
+        if (button.closest('.metrics, .page-actions')) ui.query='';
+        ui.filter=id;ui.index=0;ui.feedback=null;break;
       case 'clear':ui.filter='all';ui.query='';ui.index=0;break;
       case 'select':ui.selected=id;ui.feedback=null;render();detailOnMobile();return;
       case 'next':ui.index++;break;
@@ -360,9 +386,9 @@
       ui.query=el.value;ui.index=0;ui.feedback=null;render();
       $('#query').focus({preventScroll:true});$('#query').setSelectionRange(sel,sel);
     }
-    if (el.name==='amount'&&$('#forecast')) $('#forecast').innerHTML=forecast(view,el.value);
     if (el.closest('#limits-form')) el.form.dataset.edited='1';
     el.closest('form')?.querySelector('.form-error')?.replaceChildren();
+    if (el.name==='amount') refreshDraft();
   });
   document.addEventListener('change',e=>{
     const el=e.target;

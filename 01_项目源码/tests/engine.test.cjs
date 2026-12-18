@@ -14,6 +14,13 @@ function session(time=base,initial=100) {
     assert.equal(tx.view.result.code,expected,JSON.stringify(tx.view.result));
     assert.ok(tx.view.audit.ok,tx.view.audit.faults.join('\n'));
     assert.equal(tx.view.audit.total,initial);
+    const {points:p,usage,audit}=tx.view;
+    assert.equal(p.available+p.frozen+p.paid,p.opening);
+    assert.equal(p.frozen,p.byState.waiting+p.pending);
+    assert.equal(p.paid,audit.released);
+    assert.equal(p.returned,audit.returned);
+    assert.equal(p.dayAvailable,Math.min(p.available,usage.remaining));
+    assert.equal(usage.maxNext,Math.min(p.dayAvailable,tx.book.limits.single));
     if (!tx.view.result.ok&&!tx.changed) assert.equal(JSON.stringify(tx.book),before);
     return tx.view.result;
   }
@@ -277,4 +284,70 @@ test('23 升级旧账时保留既有放款记录和流水，未结单按新规�
   run('confirm','requester',{orderId:open});
   assert.ok(tx.view.audit.ok);
   assert.deepEqual(tx.book.balances,{available:74,frozen:0,earned:26});
+});
+
+test('26 期初只有 10 分时，日额度剩 80 分仍只能用 10 分，余额归零后不能再下单',()=>{
+  const s=session(base,10);
+  assert.equal(s.get().usage.remaining,80);
+  assert.equal(s.get().points.dayAvailable,10);
+  s.create(11,15,'INSUFFICIENT');
+  const o=s.create(10);
+  assert.equal(s.get().points.dayAvailable,0);
+  assert.equal(s.get().points.pending,0);
+  assert.equal(s.get().usage.remaining,70);
+  s.create(1,15,'INSUFFICIENT');
+  s.accept(o);assert.equal(s.get().points.pending,10);
+  s.deliver(o);s.confirm(o);s.step('tomorrow');
+  assert.equal(s.get().usage.remaining,80);
+  assert.equal(s.get().points.dayAvailable,0);
+  assert.equal(s.get().usage.maxNext,0);
+  assert.equal(s.get().points.paid,10);
+});
+
+test('27 示例账按六种状态汇总笔数、积分及乙已接未结，待接单仅计入甲冻结',()=>{
+  const {book,now,points,usage}=E.dispatch(null,'demo',null,base).view;
+  assert.deepEqual(points,E.points(book,now));
+  assert.deepEqual(points,{
+    byState:{waiting:14,accepted:10,delivered:6,disputed:16,released:12,refunded:8},
+    counts:{waiting:1,accepted:1,delivered:1,disputed:1,released:1,refunded:1},
+    pending:32,paid:12,returned:8,available:42,frozen:46,opening:100,dayAvailable:22
+  });
+  assert.equal(usage.used,58);
+  assert.equal(usage.remaining,22);
+  assert.ok(!Object.hasOwn(book,'points'));
+});
+
+test('28 当天可用总额受余额和每日限额约束，下一单上限还受单笔限额约束',()=>{
+  const s=session();s.limits(16,18);
+  const check=(remaining,dayAvailable,maxNext)=>{
+    const v=s.get();
+    assert.deepEqual([v.usage.remaining,v.points.dayAvailable,v.usage.maxNext],[remaining,dayAvailable,maxNext]);
+  };
+  check(18,18,16);
+  s.create(17,30,'SINGLE_LIMIT');
+  s.create(16,15);check(2,2,2);
+  s.create(3,30,'DAILY_LIMIT');
+  s.limits(10,9);check(0,0,0);
+  s.step(15);check(9,9,9);
+  assert.equal(s.get().points.returned,16);
+  s.limits(10,120);check(120,100,10);
+});
+
+test('29 两笔争议跨日后分别退款和放款，更新余额但不冲减今天的新订单用量',()=>{
+  const s=session(Date.parse('2026-12-18T23:59:59+08:00'));
+  const a=s.create(18), b=s.create(12);
+  s.accept(a);s.deliver(a);s.dispute(a);
+  s.accept(b);s.dispute(b);
+  const before=s.get().points;
+  assert.equal(before.pending,30);assert.equal(before.counts.disputed,2);
+  assert.equal(before.dayAvailable,50);
+  s.step(1);
+  assert.equal(s.get().points.dayAvailable,70);
+  assert.equal(s.get().usage.remaining,80);
+  s.create(23);s.resolve(a,'refund');s.resolve(b,'release');
+  const {points:p,usage}=s.get();
+  assert.equal(usage.used,23);
+  assert.equal(p.dayAvailable,57);assert.equal(usage.maxNext,50);
+  assert.deepEqual(p.byState,{waiting:23,accepted:0,delivered:0,disputed:0,released:12,refunded:18});
+  assert.deepEqual([p.available,p.frozen,p.pending,p.paid,p.returned],[65,23,0,12,18]);
 });

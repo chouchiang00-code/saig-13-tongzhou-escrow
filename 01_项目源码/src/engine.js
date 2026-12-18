@@ -88,6 +88,20 @@
     const remaining = Math.max(0, book.limits.daily - used);
     return {today, used, remaining, maxNext: Math.min(book.limits.single, remaining, book.balances.available)};
   }
+  // 三端共用同一份统计。退回是历史流量，已计入可用余额，不能再次相加。
+  function points(book, now, quota=usage(book,now)) {
+    const byState=Object.fromEntries(Object.keys(STATUS).map(state=>[state,0]));
+    const counts={...byState};
+    for (const {state,amount} of book.orders) {
+      if (!own(byState,state)) continue; // 未知状态由独立流水审计报告。
+      byState[state]+=amount;
+      counts[state]++;
+    }
+    const {available,frozen}=book.balances;
+    const pending=byState.accepted+byState.delivered+byState.disputed;
+    return {byState,counts,pending,paid:byState.released,returned:byState.refunded,
+      available,frozen,opening:book.opening,dayAvailable:Math.min(available,quota.remaining)};
+  }
   // 余额、状态与凭证在同一个事务副本上写入。积分变动始终成对。
   function record(book, time, type, actor, order, to, note, transfer = null, extra = {}) {
     const before = {...book.balances}, lines = [], from = order ? order.state : null;
@@ -341,7 +355,8 @@
   function fingerprint(c) { return JSON.stringify(Object.keys(c).sort().filter(k=>k!=='requestId').map(k=>[k,c[k]])); }
   function publicView(book, now, result) {
     const {requests,...snapshot} = book;
-    return {result, book:snapshot, now, usage:usage(book,now), audit:audit(book)};
+    const quota=usage(book,now);
+    return {result, book:snapshot, now, usage:quota, points:points(book,now,quota), audit:audit(book)};
   }
   // 调用方保证在同一个 SQLite / IndexedDB 写事务内读取、运行、保存。
   function dispatch(original, key, command, wall=Date.now()) {
@@ -406,6 +421,6 @@
   function summary(book) {
     return {id:book.id,title:book.title,opened:book.opened,opening:book.opening,count:book.orders.length};
   }
-  return Object.freeze({STATUS,ACTOR,ACCOUNT,ACTION,ACTIVE,PER_ORDER,PER_DAY,MAX_DAY,dispatch,audit,usage,
+  return Object.freeze({STATUS,ACTOR,ACCOUNT,ACTION,ACTIVE,PER_ORDER,PER_DAY,MAX_DAY,dispatch,audit,usage,points,
     beijingDay,beijingTime,nextDay,summary,isBookId,canAct});
 });

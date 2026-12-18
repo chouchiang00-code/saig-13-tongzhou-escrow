@@ -7,7 +7,7 @@ const {spawn} = require('node:child_process');
 const Engine = require('./src/engine.js');
 
 const HOST='127.0.0.1';
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 function database(folder) {
   fs.mkdirSync(folder,{recursive:true});
   const db = new DatabaseSync(path.join(folder,'tongzhou.sqlite'));

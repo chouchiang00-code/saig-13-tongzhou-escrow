@@ -54,7 +54,7 @@ const Store = (() => {
       return {result:{ok:false,code:'ROLE',message:'该端无权执行此操作。'}};
     if (local) return fileRun(book,command);
     if (!versionCheck) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
-    if ((await versionCheck).version!=='2.0.0') {
+    if ((await versionCheck).version!=='2.1.0') {
       versionCheck=null;
       return {result:{code:'OLD',message:'当前窗口连接的是旧版服务，请重新运行「启动沙盒.cmd」并使用新地址。'}};
     }

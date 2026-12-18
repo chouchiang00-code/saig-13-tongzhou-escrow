@@ -79,6 +79,18 @@ async function main() {
     await requester.locator('[data-balance=available]').filter({hasText:new RegExp('^'+a+'$')}).waitFor();
     await helper.locator('[data-balance=earned]').filter({hasText:new RegExp('^'+e+'$')}).waitFor();
   };
+  const quota=async(remaining,dayAvailable,single,maxNext)=>{
+    const expected=[remaining,dayAvailable,single,maxNext];
+    await requester.waitForFunction(values=>Array.from(document.querySelectorAll('[data-quota]'),item=>Number(item.textContent.replaceAll(',',''))).join()===values.join(),expected);
+  };
+  const components=async(waiting,accepted,delivered,disputed)=>{
+    for(const [tab,values] of [[helper,[accepted,delivered,disputed]],[admin,[waiting,accepted,delivered,disputed]]]){
+      await tab.waitForFunction(vals=>Array.from(document.querySelectorAll('[data-portion]'),el=>Number(el.textContent.replaceAll(',',''))).join()===vals.join(),values);
+    }
+    const pending=accepted+delivered+disputed;
+    assert.equal(parseInt(await helper.locator('[data-stat=pending]').textContent()),pending);
+    assert.equal(parseInt(await requester.locator('[data-stat=active]').textContent()),waiting+pending);
+  };
   const openRole=async id=>{
     await act(requester,'windows');
     const ready=context.waitForEvent('page');
@@ -158,11 +170,19 @@ async function main() {
   await balances(100,0,0);for(const page of pages)await state(page,'已退回');
   ok('管理端模拟超时，三端同步全额退回',[100,0,0]);
   await create('代取一份食堂套餐',12);await balances(88,12,0);
+  await components(12,0,0,0);await quota(68,68,50,50);
   await snap(requester,'01_发单端下单冻结');
   await accept(2);await balances(88,12,0);
+  await components(0,12,0,0);
+  await helper.locator('#query').fill('不存在的任务');
+  await helper.locator('.value[data-id=pending]').click();
+  assert.equal(await helper.locator('#query').inputValue(),'');
+  assert.equal(await helper.locator('.order-row').count(),1);
+  await helper.locator('.filter[data-id=all]').click();
   await snap(helper,'02_接单端进行中');
   await deliver('已在食堂一楼取餐点当面交接。',true);
   await balances(88,12,0);
+  await components(0,0,12,0);
   await snap(requester,'03_发单端核对送达凭证');
   await act(requester,'confirm');await submit(requester);
   await balances(88,0,12);await state(helper,'已放款');
@@ -170,7 +190,13 @@ async function main() {
   await balances(88,0,12);
   for(const page of [requester,helper]) {
     await nav(page,'wallet');
-    await page.locator('.wallet-list button').filter({hasText:'代取一份食堂套餐'}).click();
+    const events=await page.locator('.wallet-list [data-event]').evaluateAll(els=>els.map(el=>el.dataset.event));
+    assert.deepEqual(events,page===requester?['release','hold','expire','hold']:['release']);
+    if(page===requester){
+      assert.equal(await page.locator('[data-refunded]').innerText(),'9');
+      assert.match(await page.locator('.wallet-formula').innerText(),/已放款 12 .* 可用 88/);
+    }
+    await page.locator('.wallet-list [data-event=release]').click();
     await state(page,'已放款');
   }
   ok('禁止提前确认，送达附图，放款一次，支出和收入明细对应',[88,0,12]);
@@ -181,15 +207,17 @@ async function main() {
   await act(requester,'check-lock');await requester.locator('.feedback').waitFor();
   await act(admin,'clock');await admin.locator('select[name=seconds]').selectOption('tomorrow');await submit(admin);
   await balances(70,18,12);await state(admin,'争议中');
+  await components(0,0,0,18);await quota(80,70,50,50);
+  ok('冻结分项与已接未结同步，支出不重复累计，跨日额度受余额及单笔限制',[80,70,50,50]);
   await snap(admin,'04_管理端争议复核');
   await resolve('release','已核对服务台签领记录，甲同学确认两袋均已取回。');
   await balances(70,0,30);
   ok('送达后发单人争议，跨日继续冻结，管理员裁决放款',[70,0,30]);
   const key=new URL(requester.url()).hash.slice(1);
   if (mode==='service'){
-    const {book,audit,usage}=await fetch(url+'api/state?book='+key).then(r=>r.json());
+    const {book,audit,usage,points}=await fetch(url+'api/state?book='+key).then(r=>r.json());
     const {opening,balances,limits,orders,events}=book;
-    fs.writeFileSync(path.join(out,'三笔互助单回放.json'),JSON.stringify({opening,balances,limits,orders,events,audit,usage},null,2));
+    fs.writeFileSync(path.join(out,'三笔互助单回放.json'),JSON.stringify({opening,balances,limits,orders,events,audit,usage,points},null,2));
     assert.equal(audit.lines,12);assert.equal(audit.ok,true);
   }
   const download=async(name,records)=>{
@@ -210,7 +238,7 @@ async function main() {
   await admin.locator('#limits-form [name=single]').fill('16');
   await admin.locator('#limits-form [name=daily]').fill('18');
   await admin.locator('#limits-form button').click();
-  await requester.locator('.personal small').filter({hasText:'18 积分'}).waitFor();
+  await quota(18,18,16,16);
   await create('超出单笔限额',17,'900',false);await requester.locator('#modal .form-error').filter({hasText:'单笔'}).waitFor();await act(requester,'close');
   await nav(admin,'desk');await create('再取一份资料',16);
   await create('超过每日余量',3,'900',false);await requester.locator('#modal .form-error').filter({hasText:'今日'}).waitFor();await act(requester,'close');
@@ -229,15 +257,42 @@ async function main() {
   await requester.locator('.proof summary').click();
   await requester.waitForFunction(()=>document.querySelector('.proof img')?.naturalWidth>0);
   ok('刷新后订单、凭证和余额保留',true);
+  // 低余额且额度有余，检查首页、草稿和个人明细是否指向同一笔冻结。
+  await act(requester,'newbook');await field(requester,'title','十积分边界');await field(requester,'opening',10);await submit(requester);
+  const low=new URL(requester.url()).hash;
+  for(const [tab,id] of [[helper,'helper'],[admin,'admin']]){
+    await tab.goto(url+'?role='+id+low);await tab.locator('.book-btn').filter({hasText:'十积分边界'}).waitFor();
+  }
+  await quota(80,10,50,10);await balances(10,0,0);
+  await create('冻结全部积分',10,'60');await balances(0,10,0);await quota(70,0,50,0);
+  await components(10,0,0,0);
+  await nav(requester,'wallet');
+  assert.equal(await requester.locator('[data-event=hold]').count(),1);
+  assert.match(await requester.locator('.wallet-formula').innerText(),/当前冻结 10 .* 已放款 0 .* 可用 0/);
+  await nav(requester,'desk');
+  await act(requester,'create');await field(requester,'title','保留我的草稿');await field(requester,'amount',7);
+  await requester.locator('#quota-preview [data-max-next]').filter({hasText:/^0$/}).waitFor();
+  await act(admin,'timeout');await submit(admin);
+  await requester.locator('#quota-preview [data-max-next]').filter({hasText:/^10$/}).waitFor();
+  assert.equal(await requester.locator('#modal [name=title]').inputValue(),'保留我的草稿');
+  assert.equal(await requester.locator('#modal [name=amount]').inputValue(),'7');
+  assert.match(await requester.locator('#forecast').innerText(),/10 → 3/);
+  await quota(80,10,50,10);await balances(10,0,0);
+  await submit(requester);await balances(3,7,0);await quota(73,3,50,3);
+  await nav(requester,'wallet');
+  assert.equal(await requester.locator('[data-refunded]').textContent(),'10');
+  assert.deepEqual(await requester.locator('.wallet-list [data-event]').evaluateAll(els=>els.map(el=>el.dataset.event)),['hold','expire','hold']);
+  await nav(requester,'desk');
+  ok('10 分全部冻结后下一单为 0，跨端退款刷新弹窗并保留草稿，重新提交只冻结一次',true);
   for (const width of [320,390,768,1024,1366,1440,1920]) {
     for(const page of pages) {
       await page.setViewportSize({width,height:900});
       const fit=async()=>assert.equal(await page.evaluate(()=>document.body.scrollWidth),width,page.url()+' '+width);
       await fit();
-      if(page===admin)for(const id of ['ledger','rules']) {await nav(page,id);await fit();await nav(page,'desk');}
+      for(const id of page===admin?['ledger','rules']:['wallet']) {await nav(page,id);await fit();await nav(page,'desk');}
     }
   }
-  ok('三端工作台、流水、规则整页宽度检查',[320,390,768,1024,1366,1440,1920]);
+  ok('三端工作台、个人明细、流水、规则整页宽度检查',[320,390,768,1024,1366,1440,1920]);
   const route=new URL(url);
   for (const [file,id] of [['发单端','requester'],['接单端','helper'],['管理端','admin']]) {
     await requester.goto(new URL(file+'.html',route).href);

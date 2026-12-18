@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Usya12TJnGgzaeVgHib3bZsM9Jlh0E3wJsX6fNXOTk='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l06bSvwJfI83p32bW9TgM2cDF068ATWOl1yJUyyQ1as='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#0e2931">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%230c776d' width='40' height='40' rx='10'/%3E%3Cpath d='M5 21h30l-6 8H11z M18 6v12H8z M21 8l10 10H21z' fill='white'/%3E%3C/svg%3E">
 <title>同舟 · 互助单担保结算</title>
@@ -655,6 +655,49 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
   .page-actions{gap:6px}
   .page-actions .btn{padding-inline:4px;gap:3px}
 }
+
+/* 额度与余额分别核算。明细中的分项都在上方的冻结或未结金额内。 */
+.metrics{row-gap:10px}
+.point-strip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:6px 14px;padding:10px 17px;color:var(--slate);font-size:13px;font-variant-numeric:tabular-nums;background:#e9eff1;border-radius:10px}
+.point-strip b{font-weight:700;color:var(--ink);margin-inline:3px}
+.point-strip>span:last-child,.point-strip>span:last-child b{font-weight:650;color:var(--brand)}
+.point-strip button:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.point-strip button{padding:2px 0;text-align:center}
+.point-strip strong{color:var(--slate);font-size:13px}
+.wallet-list .panel-title{flex-wrap:wrap;gap:5px 15px}
+.wallet-list .panel-title>span{font-size:13px}
+.wallet-formula{padding:12px var(--pad);background:#edf6f4;color:#285449;font-size:14px;font-weight:550}
+.wallet-entry{margin-left:auto;text-align:right;flex-shrink:0}
+.wallet-entry strong{font-size:15px}
+.wallet-entry .held{color:#935e07}
+.wallet-list>button>div:first-child{min-width:0}
+.snapshot-note{display:block;margin-top:6px;line-height:1.5;font-size:12px;color:var(--muted)}
+#quota-preview{line-height:1.8}
+#quota-preview b{color:var(--brand)}
+@media(max-width:880px){
+  .point-strip{font-size:12px;gap:6px 9px;padding:8px 9px}
+  .point-strip b{margin-inline:1px}
+}
+@media(max-width:720px){
+  .point-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;justify-items:start;padding:10px 12px}
+  .point-strip button{text-align:left}
+  [data-role=admin] .point-strip strong{grid-column:1/-1}
+  .wallet-list .panel-title{padding-bottom:12px}
+  .wallet-list .panel-title>span,.wallet-entry small,.wallet-list small{font-size:11px}
+  .wallet-list>button{font-size:13px;padding:13px}
+  .wallet-formula{font-size:13px;line-height:1.8}
+  .wallet-entry strong{font-size:13px}
+  .wallet-entry{max-width:51%}
+  .wallet-list>button>.ico{display:none}
+  .wallet-list b{display:block}
+  .personal .value{min-width:0}
+}
+@media(max-width:380px){
+  .point-strip{font-size:11px;padding:8px;column-gap:4px}
+  .wallet-list>button{padding-inline:10px}
+  .wallet-entry strong{font-size:12px;white-space:normal}
+  .personal .value strong{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -752,6 +795,20 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
       n + (beijingDay(o.created) === today && o.state !== 'refunded' ? o.amount : 0),0);
     const remaining = Math.max(0, book.limits.daily - used);
     return {today, used, remaining, maxNext: Math.min(book.limits.single, remaining, book.balances.available)};
+  }
+  // 三端共用同一份统计。退回是历史流量，已计入可用余额，不能再次相加。
+  function points(book, now, quota=usage(book,now)) {
+    const byState=Object.fromEntries(Object.keys(STATUS).map(state=>[state,0]));
+    const counts={...byState};
+    for (const {state,amount} of book.orders) {
+      if (!own(byState,state)) continue; // 未知状态由独立流水审计报告。
+      byState[state]+=amount;
+      counts[state]++;
+    }
+    const {available,frozen}=book.balances;
+    const pending=byState.accepted+byState.delivered+byState.disputed;
+    return {byState,counts,pending,paid:byState.released,returned:byState.refunded,
+      available,frozen,opening:book.opening,dayAvailable:Math.min(available,quota.remaining)};
   }
   // 余额、状态与凭证在同一个事务副本上写入。积分变动始终成对。
   function record(book, time, type, actor, order, to, note, transfer = null, extra = {}) {
@@ -1006,7 +1063,8 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
   function fingerprint(c) { return JSON.stringify(Object.keys(c).sort().filter(k=>k!=='requestId').map(k=>[k,c[k]])); }
   function publicView(book, now, result) {
     const {requests,...snapshot} = book;
-    return {result, book:snapshot, now, usage:usage(book,now), audit:audit(book)};
+    const quota=usage(book,now);
+    return {result, book:snapshot, now, usage:quota, points:points(book,now,quota), audit:audit(book)};
   }
   // 调用方保证在同一个 SQLite / IndexedDB 写事务内读取、运行、保存。
   function dispatch(original, key, command, wall=Date.now()) {
@@ -1071,7 +1129,7 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
   function summary(book) {
     return {id:book.id,title:book.title,opened:book.opened,opening:book.opening,count:book.orders.length};
   }
-  return Object.freeze({STATUS,ACTOR,ACCOUNT,ACTION,ACTIVE,PER_ORDER,PER_DAY,MAX_DAY,dispatch,audit,usage,
+  return Object.freeze({STATUS,ACTOR,ACCOUNT,ACTION,ACTIVE,PER_ORDER,PER_DAY,MAX_DAY,dispatch,audit,usage,points,
     beijingDay,beijingTime,nextDay,summary,isBookId,canAct});
 });
 
@@ -1132,7 +1190,7 @@ const Store = (() => {
       return {result:{ok:false,code:'ROLE',message:'该端无权执行此操作。'}};
     if (local) return fileRun(book,command);
     if (!versionCheck) versionCheck=request('/api/health').catch(error=>{versionCheck=null;throw error;});
-    if ((await versionCheck).version!=='2.0.0') {
+    if ((await versionCheck).version!=='2.1.0') {
       versionCheck=null;
       return {result:{code:'OLD',message:'当前窗口连接的是旧版服务，请重新运行「启动沙盒.cmd」并使用新地址。'}};
     }
@@ -1312,7 +1370,7 @@ function header(v,u) {
   </div></header>
   <main id="main" class="wrap">
   <section class="page-title">
-   <div class="title-wrap"><h1>${({desk:roles[role][2],ledger:'流水对账',rules:'限额与规则',wallet:requester?'支出明细':'收入明细'})[u.page]}</h1>
+   <div class="title-wrap"><h1>${({desk:roles[role][2],ledger:'流水对账',rules:'限额与规则',wallet:requester?'积分明细':'收入明细'})[u.page]}</h1>
     <div class="clock-strip"><span class="identity">${icon('person',14)}${roles[role][1]}</span>${icon('clock',15)}<time data-live-clock>${E.beijingTime(clock)}</time>${admin?`<button class="textbtn adjust" data-action="clock">推进时钟${icon('step',14)}</button>`:''}</div>
    </div>
    <div class="actions page-actions">${u.page==='desk'?actions[role]:link('desk','返回'+roles[role][2],'left')+(u.page==='ledger'?`<button class="btn primary" data-action="export" ${!b.events.some(e=>e.lines.length)?'disabled':''}>${icon('download',17)}导出流水 CSV</button>`:'')}</div>
@@ -1320,36 +1378,73 @@ function header(v,u) {
   <div id="connection" role="alert" hidden></div>
   ${!v.audit.ok?`<div class="alert error">${icon('warning')}账目核查未通过，已停止写入。${escapeText(v.audit.faults.slice(0,3).join(' · '))}</div>`:''}`;
 }
+function quotaPreview(v) {
+  const {book,usage}=v;
+  return `可用 ${num(book.balances.available)} · 日额度剩余 ${num(usage.remaining)} · 单笔上限 ${num(book.limits.single)}<br>下一单最多 <b data-max-next>${num(usage.maxNext)}</b> 积分`;
+}
+function quotaStrip(v) {
+  const {usage:q,book:b,points:p}=v;
+  const entries=[
+    ['remaining','日额度剩余',q.remaining],
+    ['dayAvailable','今日实际可用',p.dayAvailable],
+    ['single','单笔上限',b.limits.single],
+    ['maxNext','下一单最多',q.maxNext]
+  ];
+  return `<div class="point-strip quota-strip" aria-label="下单额度">
+    ${entries.map(([id,label,value])=>`<span>${label} <b data-quota="${id}">${num(value)}</b> 积分</span>`).join('')}
+  </div>`;
+}
+function breakdown(v) {
+  const p=v.points;
+  const keys=helper?['accepted','delivered','disputed']:['waiting','accepted','delivered','disputed'];
+  return `<div class="point-strip state-strip" aria-label="${helper?'已接未结':'担保冻结'}构成">
+    <strong>${helper?'已接未结':'冻结'}明细</strong>
+    ${keys.map(key=>`<button data-action="filter" data-id="${key}">${E.STATUS[key]} <b data-portion="${key}">${num(p.byState[key])}</b> 积分</button>`).join('')}
+  </div>`;
+}
 function personal(v) {
-  const {book:b,usage}=v, orders=b.orders;
-  const count=state=>orders.filter(o=>o.state===state).length;
-  const pending=orders.reduce((total,o)=>total+(['accepted','delivered','disputed'].includes(o.state)?o.amount:0),0);
+  const {points:p}=v, c=p.counts;
   const cards=requester?[
-    ['active','担保冻结',b.balances.frozen,'积分',`今日还可下单 ${num(usage.remaining)} 积分`],
-    ['delivered','待我确认',count('delivered'),'笔','核对送达凭证'],
-    ['released','累计支出',b.balances.earned,'积分',`已结算 ${count('released')} 笔`]
+    ['active','担保冻结',p.frozen,'积分',`待接 ${num(p.byState.waiting)} · 已接未结 ${num(p.pending)}`],
+    ['delivered','待我确认',c.delivered,'笔',`待确认 ${num(p.byState.delivered)} 积分`],
+    ['released','累计支出',p.paid,'积分',`已放款 ${num(c.released)} 笔 · 退回 ${num(p.returned)} 分`]
   ]:[
-    ['waiting','可接任务',count('waiting'),'笔','在接单时限内领取'],
-    ['accepted','进行中',count('accepted'),'笔','完成后提交送达'],
-    ['pending','待结算',pending,'积分',`待确认 ${count('delivered')} 笔 · 争议 ${count('disputed')} 笔`]
+    ['waiting','可接任务',c.waiting,'笔','未接单不计入收入'],
+    ['accepted','进行中',c.accepted,'笔','完成后提交送达'],
+    ['pending','已接未结',p.pending,'积分',`共 ${num(c.accepted+c.delivered+c.disputed)} 笔 · 仍在冻结`]
   ];
   return `<section class="metrics personal" aria-label="我的积分">
    <button class="total wallet" data-action="nav" data-id="wallet">
-    <span>${icon('wallet',19)}${requester?'可用积分':'累计收入'}</span><strong class="amt" data-balance="${requester?'available':'earned'}">${num(requester?b.balances.available:b.balances.earned)}</strong>
-    <em>${requester?'支出':'收入'}明细 ${icon('arrow',15)}</em>
+    <span>${icon('wallet',19)}${requester?'可用积分':'累计收入'}</span><strong class="amt" data-balance="${requester?'available':'earned'}">${num(requester?p.available:p.paid)}</strong>
+    <em>${requester?'积分':'收入'}明细 ${icon('arrow',15)}</em>
     <svg viewBox="0 0 140 92" aria-hidden="true"><path d="M62 14 26 62H62Z M68 22 103 62H68Z M16 67H117L99 82H34Z" fill="currentColor"/><path d="M0 90Q35 75 70 87T140 82" stroke="currentColor" stroke-width="3" fill="none"/></svg>
    </button>
    <div class="values panel">${cards.map(([state,label,n,unit,tip])=>`<button class="value ${state==='active'||state==='pending'?'frozen':state==='delivered'||state==='accepted'?'earned':'normal'}" data-action="filter" data-id="${state}"><div class="value-label"><i></i>${label}</div><strong class="amt" data-stat="${state}">${num(n)} <em>${unit}</em></strong><small>${tip}</small></button>`).join('')}</div>
+   ${requester?quotaStrip(v):breakdown(v)}
   </section>`;
 }
 function wallet(v) {
-  const {book:b}=v;
-  const rows=b.events.filter(e=>e.lines.some(l=>l.account==='earned')).toReversed();
-  return `<section class="panel wallet-list"><div class="panel-title"><h2>累计${requester?'支出':'收入'} ${num(b.balances.earned)} 积分</h2><span>共 ${rows.length} 笔</span></div>
-   ${rows.map(e=>{
-     const o=b.orders.find(o=>o.id===e.orderId);
-     return `<button data-action="go-order" data-id="${o.id}"><div><b>${escapeText(o.title)}</b><small>${o.id} · ${stamp(e.time)} · ${methods[o.outcome]}</small></div><strong class="amt ${requester?'minus':'plus'}">${signed(requester?-o.amount:o.amount)} 积分</strong>${icon('right',16)}</button>`;
-   }).join('')||empty('还没有结算记录','放款后的订单会显示在这里。','nav','返回'+roles[role][2],'desk')}</section>`;
+  const {book:b,points:p}=v;
+  const orders=new Map(b.orders.map(o=>[o.id,o]));
+  // 一次转移只展示一行。冻结与放款分别转出可用、冻结，避免重复计入支出。
+  const rows=b.events.filter(e=>e.lines.length&&(requester||e.to==='released')).toReversed();
+  const summary=requester
+    ? `期初 ${num(p.opening)} − 当前冻结 ${num(p.frozen)} − 已放款 ${num(p.paid)} ＝ 可用 ${num(p.available)} 积分`
+    : `累计到账 ${num(p.paid)} 积分，另有 ${num(p.pending)} 积分已接未结。`;
+  return `<section class="panel wallet-list"><div class="panel-title"><h2>累计${requester?'支出':'收入'} ${num(p.paid)} 积分</h2>
+    <span>${requester?`累计退回 <b data-refunded>${num(p.returned)}</b> 积分 · 已计入可用`:`已放款 ${num(p.counts.released)} 笔`}</span></div>
+    <div class="wallet-formula">${summary}</div>
+    ${rows.map(e=>{
+      const o=orders.get(e.orderId);
+      const paid=e.to==='released', refund=e.to==='refunded';
+      const account=requester?(paid?'frozen':'available'):'earned';
+      const delta=e.lines.find(l=>l.account===account)?.delta;
+      const label=!requester?'收入':paid?'从冻结放款':refund?'退回可用':'冻结';
+      const detail=requester?`可用 ${num(e.after.available)} · 冻结 ${num(e.after.frozen)}`:`累计收入 ${num(e.after.earned)}`;
+      return `<button data-action="go-order" data-id="${o.id}" data-event="${e.type}"><div><b>${escapeText(o.title)}</b>
+        <small>${o.id} · ${stamp(e.time)} · ${E.ACTION[e.type]}</small></div>
+        <div class="wallet-entry"><strong class="amt ${delta>0?'plus':paid?'minus':'held'}">${label} ${requester&&!paid&&!refund?num(o.amount):signed(delta)} 积分</strong><small>${detail}</small></div>${icon('right',16)}</button>`;
+    }).join('')||empty(requester?'还没有积分变动':'还没有到账记录',requester?'下单冻结、放款和退回记录会显示在这里。':'订单放款后会显示在这里。','nav','返回'+roles[role][2],'desk')}</section>`;
 }
 function footer() {
   return `<footer><span>${icon('shield',15)}仅虚拟积分 · 角色模拟演示，不可兑换或提现</span><span>${Store.local?'本地文件 · 当前浏览器独立保存':'本机服务 · SQLite 本地保存'}<i></i>北京时间 UTC+8</span></footer></main>`;
@@ -1365,11 +1460,11 @@ function gauge(b) {
   return `<div class="gauge"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)">${rings}</g></svg><div><b class="amt ${b.opening>999?'small':''}">${num(Object.values(b.balances).reduce((a,b)=>a+b,0))}</b><small>总积分</small></div></div>`;
 }
 function metrics(v) {
-  const {book:b,audit:a,usage}=v;
+  const {book:b,audit:a,usage,points:p}=v;
   const items=[
-    ['available','甲同学可用',b.balances.available,`今日余量 <b>${num(usage.remaining)}</b> / ${num(b.limits.daily)}`],
-    ['frozen','担保冻结',b.balances.frozen,`在途 <b>${a.holds}</b> · 争议 ${b.orders.filter(o=>o.state==='disputed').length}`],
-    ['earned','乙同学收款',b.balances.earned,`已放款 <b>${b.orders.filter(o=>o.state==='released').length}</b> 笔`]
+    ['available','甲同学可用',b.balances.available,`日额度剩余 <b>${num(usage.remaining)}</b> / ${num(b.limits.daily)}`],
+    ['frozen','担保冻结',b.balances.frozen,`待接 ${num(p.byState.waiting)} · 已接未结 ${num(p.pending)}`],
+    ['earned','乙同学收款',b.balances.earned,`已放款 <b>${p.counts.released}</b> 笔`]
   ];
   return `<section class="metrics" aria-label="积分分布">
     <button class="total" data-action="nav" data-id="ledger">
@@ -1377,13 +1472,14 @@ function metrics(v) {
        <span>较期初差额 ${signed(a.difference)}</span><em>查看对账 ${icon('arrow',15)}</em></div>
     </button>
     <div class="values panel">${items.map(([id,label,n,tip])=>`<div class="value ${id}"><div class="value-label"><i></i>${label}</div><strong class="amt" data-balance="${id}">${num(n)}</strong><small>${tip}</small></div>`).join('')}</div>
+    ${breakdown(v)}
   </section>`;
 }
 function orderRows(v,u) {
   const list=v.book.orders;
   const key=u.query.trim().toLowerCase();
   const options=[['all','全部'],['waiting','待接单'],['accepted','进行中'],['delivered','待确认'],['disputed','争议中'],['closed','已结束']];
-  if (!options.some(([k])=>k===u.filter)) options.splice(1,0,[u.filter,({pending:'待结算',active:'担保冻结',released:'已放款'})[u.filter]]);
+  if (!options.some(([k])=>k===u.filter)) options.splice(1,0,[u.filter,({pending:'已接未结',active:'担保冻结',released:'已放款'})[u.filter]]);
   const matches=(o,k)=>k==='all'||(k==='closed'?!E.ACTIVE.includes(o.state):k==='active'?E.ACTIVE.includes(o.state):
     k==='pending'?['accepted','delivered','disputed'].includes(o.state):o.state===k);
   const hit=list.filter(o=>(o.title+' '+o.id).toLowerCase().includes(key));
@@ -1454,7 +1550,7 @@ function orderDetail(v,u,o) {
     ${proof(o.delivery,'送达凭证')}${proof(o.dispute,'争议原因')}
     ${controls?`<div class="actions detail-actions">${controls}</div>`:''}${feedback}
     ${admin&&money?`<div class="section-label"><h3>${E.ACTION[money.type]}<b class="amt">${num(o.amount)} 积分</b></h3><span>${money.id}</span></div>
-    <div class="changes">${balanceRows}</div>`:''}
+    <div class="changes">${balanceRows}</div><small class="snapshot-note">此凭证记账前后的全账余额</small>`:''}
     <div class="section-label"><h3>处理记录</h3><span>${events.length} 条</span></div>
     <ol class="timeline">${events.toReversed().map(e=>`<li><span class="node ${e.to}">${icon(kind[e.type],13)}</span>
       <div><div class="tl-title"><b>${E.ACTION[e.type]}</b><span>${E.ACTOR[e.actor]}</span><time>${stamp(e.time)}</time></div>
@@ -1473,8 +1569,8 @@ function ledger(v,u) {
   const events=u.replay?matching:matching.filter(e=>e.lines.length);
   const stats=[
     ['总额差异',signed(a.difference),`期初与当前 ${a.ok?'一致':'需核查'}`],
-    ['冻结核对',num(a.outstanding),`${a.holds} 笔在途 · 账户冻结 ${num(b.balances.frozen)}`],
-    ['收款核对',num(a.released),`累计退回 ${num(a.returned)} 积分`],
+    ['全账冻结',num(a.outstanding),`含争议 ${num(v.points.byState.disputed)} 积分 · ${a.holds} 笔在途`],
+    ['累计放款',num(a.released),`累计退回 ${num(a.returned)} 积分`],
     ['成对分录',num(a.lines),`${a.transfers} 次转移 · ${a.checked} 笔订单`]
   ];
   const flow=(event,account)=>`<td class="amt numcell ${event.before[account]!==event.after[account]?'moved':''}">${event.before[account]!==event.after[account]?`<span>${num(event.before[account])}</span>${icon('arrow',14)}`:''}<b>${num(event.after[account])}</b></td>`;
@@ -1498,7 +1594,7 @@ function ledger(v,u) {
   const page=(u.replay?events:events.toReversed()).slice(u.ledgerPage*12,u.ledgerPage*12+12);
   return `<section class="panel audit-head">
     <div class="audit-main"><div class="audit-heading">${icon(a.ok?'checked':'warning',23)}<strong>${a.ok?'全账核对一致':'账目异常'}</strong></div>
-    <div class="sum-line">甲可用 ${num(b.balances.available)} ＋ 担保冻结 ${num(b.balances.frozen)} ＋ 乙收款 ${num(b.balances.earned)} ＝ 当前 ${num(a.total)} 积分</div></div>
+    <div class="sum-line">全账当前余额　甲可用 ${num(b.balances.available)} ＋ 担保冻结 ${num(b.balances.frozen)} ＋ 乙收款 ${num(b.balances.earned)} ＝ 当前 ${num(a.total)} 积分</div></div>
     <span class="pill">期初 ${num(b.opening)} 积分</span>
     <div class="audit-stats">${stats.map(([label,n,text])=>`<div><span>${label}</span><strong class="amt">${n}</strong><small>${text}</small></div>`).join('')}</div>
   </section>
@@ -1506,7 +1602,7 @@ function ledger(v,u) {
     <div class="ledger-tools"><div class="segments">
       <button data-action="pairs" class="${u.replay?'':'on'}">成对分录</button><button data-action="replay" class="${u.replay?'on':''}">按单回放</button>
     </div><label class="select-order">筛选订单<select id="ledger-order"><option value="">全部订单（${b.orders.length}）</option>${b.orders.toReversed().map(o=>`<option value="${o.id}" ${o.id===u.ledgerId?'selected':''}>${o.id} · ${escapeText(o.title)}</option>`).join('')}</select></label></div>
-    <div class="ledger-note">${selected?`<div>${stateTag(selected.state)}<b>${escapeText(selected.title)}</b> · ${amount(selected.amount)}</div><button class="textbtn" data-action="go-order" data-id="${selected.id}">返回该单 ${icon('arrow',14)}</button>`:
+    <div class="ledger-note">${selected?`<div>${stateTag(selected.state)}<b>${escapeText(selected.title)}</b> · ${amount(selected.amount)}<small class="snapshot-note">${u.replay?'下表显示各步完成时的全账余额':'上方汇总为全账，以下仅列本单分录'}</small></div><button class="textbtn" data-action="go-order" data-id="${selected.id}">返回该单 ${icon('arrow',14)}</button>`:
       `<span>${u.replay?'按操作先后回放，各项余额为该时刻的全账快照。':'每次积分转移产生一减一增两条分录。最新凭证在前。'}</span><span>共 ${events.length} ${u.replay?'条记录':'组凭证'}</span>`}</div>
     ${events.length?`<div class="table-scroll" tabindex="0" aria-label="流水明细，可横向滚动"><table class="${u.replay?'replay':'pairs'}">
       <thead><tr>${cols.map((c,i)=>`<th class="${i>=(u.replay?3:4)&&i<7?'numcell':''}">${c}</th>`).join('')}</tr></thead>
@@ -1531,7 +1627,7 @@ function rules(v) {
       <label>单笔上限<span class="field"><input name="single" inputmode="numeric" value="${b.limits.single}" maxlength="5" required>积分</span><small>默认 50，允许 1 至 50</small></label>
       <label>每日上限<span class="field"><input name="daily" inputmode="numeric" value="${b.limits.daily}" maxlength="6" required>积分</span><small>允许 1 至 10,000</small></label>
       <div class="usage"><div><strong>今日已用</strong> <b>${num(v.usage.used)} / ${num(b.limits.daily)} 积分</b></div><span><i style="width:${percent}%"></i></span>
-      <small>${v.usage.used>b.limits.daily?'已超过新限额，暂停新单。':`今日剩余 ${num(v.usage.remaining)} 积分，下一单最多 ${num(v.usage.maxNext)} 积分。`}</small></div>
+      <small>${v.usage.used>b.limits.daily?'已超过新限额，暂停新单。':`日额度剩余 ${num(v.usage.remaining)} 积分，下一单最多 ${num(v.usage.maxNext)} 积分。`}</small></div>
       <div class="form-error" role="alert"></div><button class="btn primary full" type="submit">保存限额</button>
     </form>
   </section></div>
@@ -1576,7 +1672,7 @@ function popup(action,v,o,now) {
       return dialogHeader('新建互助单','甲同学发起，乙同学接单。只填写模拟事项。')+form+
         `<label>互助事项<input name="title" type="text" maxlength="48" autocomplete="off" autofocus placeholder="例如 代取图书馆预约书" required value="${action==='again'?escapeText(o.title):''}"></label>
          <label>跑腿积分<span class="field"><input name="amount" type="text" inputmode="numeric" maxlength="6" required value="${action==='again'?o.amount:Math.min(12,v.usage.maxNext)||''}" placeholder="请输入正整数">积分</span>
-          <small>单笔上限 ${num(b.limits.single)} · 今日剩余 ${num(v.usage.remaining)} · 当前可用 ${num(b.balances.available)}</small></label>
+          <small id="quota-preview">${quotaPreview(v)}</small></label>
          <label>接单时限<select name="timeoutSec"><option value="15">15 秒（快速演示）</option><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="900" selected>15 分钟</option><option value="1800">30 分钟</option><option value="3600">1 小时</option><option value="86400">24 小时</option><option value="custom">自定义秒数</option></select></label>
          <label hidden id="custom-seconds">自定义时限<span class="field"><input name="custom" type="text" inputmode="numeric" maxlength="6" placeholder="1 至 86400">秒</span></label>
          <div id="forecast" class="forecast"></div>
@@ -1669,6 +1765,21 @@ function forecast(v,input) {
   function detailOnMobile() {
     if (matchMedia('(max-width: 880px)').matches) $('#detail')?.scrollIntoView({block:'start'});
   }
+  // 只更新新单草稿的数字，保留已填事项、积分、时限和光标。确认放款、裁决等
+  // 针对已有订单的操作始终使用打开弹窗时的版本，由引擎拒绝过期操作。
+  function refreshDraft() {
+    if (!view || !modal.open || !['create','again'].includes(modalInfo?.action)) return;
+    if (modalInfo.epoch!==view.book.epoch) {
+      $('#quota-preview').textContent='当前账本已重置';
+      $('#forecast').textContent='旧草稿不能提交。请保存填写内容后重新打开下单窗口。';
+      return;
+    }
+    // 上次提交的响应可能丢失。保留原版本和请求编号，重试时才能识别同一笔。
+    if (!pending) modalInfo.version=view.book.events.length;
+    if (modalInfo.quotaError && $('#modal .form-error').textContent===modalInfo.quotaError) formError('');
+    $('#quota-preview').innerHTML=quotaPreview(view);
+    $('#forecast').innerHTML=forecast(view,$('#modal [name=amount]').value);
+  }
   function adopt(next,reset=false) {
     const updated=reset||!view||next.book.epoch!==view.book.epoch||next.book.events.length!==view.book.events.length||
       next.usage.today!==view.usage.today||next.audit.ok!==view.audit.ok;
@@ -1680,6 +1791,7 @@ function forecast(v,input) {
       const form=$('#limits-form');
       const draft=!reset&&form?.dataset.edited?new FormData(form):null;
       render();
+      refreshDraft();
       if (selection && $('#query')) {$('#query').focus({preventScroll:true});$('#query').setSelectionRange(...selection);}
       if (draft && $('#limits-form')) {
         const f=$('#limits-form');f.dataset.edited='1';
@@ -1763,7 +1875,7 @@ function forecast(v,input) {
     modalInfo=data;modal.innerHTML=body;
     if (!modal.open) modal.showModal();
     modal.scrollTop=0;
-    if ($('#forecast')) $('#forecast').innerHTML=forecast(view,$('[name=amount]').value);
+    refreshDraft();
   }
   async function show(action,id) {
     if (!view) return;
@@ -1787,6 +1899,7 @@ function forecast(v,input) {
     const context=modal.open?modalInfo:null;
     const target=newKey||key;
     if (!E.canAct(role,data.op,data.actor)) return formError('当前端不能执行此操作。');
+    if (data.op==='create' && context?.epoch!==view.book.epoch) return formError('账本已重置，请重新打开下单窗口。');
     const payload={...data,role,epoch:context?.epoch??view.book.epoch,version:context?.version??view.book.events.length};
     const fingerprint=JSON.stringify([target,payload]);
     if (pending?.fingerprint!==fingerprint) pending={fingerprint,requestId:crypto.randomUUID()};
@@ -1809,9 +1922,16 @@ function forecast(v,input) {
         adopt(next,true);return;
       }
       if (!r.ok) {
+        if (data.op==='create' && r.code==='STALE') {
+          // 若到期退款等操作先于本次提交生效，保留表单，明确要求重新提交。
+          adopt(next,true);
+          if (context.epoch===next.book.epoch) formError('账本刚刚更新，本次未下单。请核对最新余额和限额后再次提交。');
+          return;
+        }
         const stale=['STALE','CLOSED','IN_REVIEW','NOT_FOUND'].includes(r.code);
         if (stale) close();
         adopt(next,stale);
+        if (data.op==='create' && ['SINGLE_LIMIT','DAILY_LIMIT','INSUFFICIENT'].includes(r.code)) context.quotaError=r.message;
         if (stale) flash(r.message,true); else formError(r.message);
         return;
       }
@@ -1957,7 +2077,9 @@ function forecast(v,input) {
         if (id==='ledger') {ui.ledgerId='';ui.ledgerPage=0;ui.replay=false;}
         break;
       case 'sort':ui.sort=ui.sort==='updated'?'created':'updated';ui.index=0;break;
-      case 'filter':ui.filter=id;ui.index=0;ui.feedback=null;break;
+      case 'filter':
+        if (button.closest('.metrics, .page-actions')) ui.query='';
+        ui.filter=id;ui.index=0;ui.feedback=null;break;
       case 'clear':ui.filter='all';ui.query='';ui.index=0;break;
       case 'select':ui.selected=id;ui.feedback=null;render();detailOnMobile();return;
       case 'next':ui.index++;break;
@@ -1983,9 +2105,9 @@ function forecast(v,input) {
       ui.query=el.value;ui.index=0;ui.feedback=null;render();
       $('#query').focus({preventScroll:true});$('#query').setSelectionRange(sel,sel);
     }
-    if (el.name==='amount'&&$('#forecast')) $('#forecast').innerHTML=forecast(view,el.value);
     if (el.closest('#limits-form')) el.form.dataset.edited='1';
     el.closest('form')?.querySelector('.form-error')?.replaceChildren();
+    if (el.name==='amount') refreshDraft();
   });
   document.addEventListener('change',e=>{
     const el=e.target;

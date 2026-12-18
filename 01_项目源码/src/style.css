@@ -645,3 +645,46 @@ form input::file-selector-button{background:#edf5f6;color:#2b4e58;border:0;borde
   .page-actions{gap:6px}
   .page-actions .btn{padding-inline:4px;gap:3px}
 }
+
+/* 额度与余额分别核算。明细中的分项都在上方的冻结或未结金额内。 */
+.metrics{row-gap:10px}
+.point-strip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:6px 14px;padding:10px 17px;color:var(--slate);font-size:13px;font-variant-numeric:tabular-nums;background:#e9eff1;border-radius:10px}
+.point-strip b{font-weight:700;color:var(--ink);margin-inline:3px}
+.point-strip>span:last-child,.point-strip>span:last-child b{font-weight:650;color:var(--brand)}
+.point-strip button:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.point-strip button{padding:2px 0;text-align:center}
+.point-strip strong{color:var(--slate);font-size:13px}
+.wallet-list .panel-title{flex-wrap:wrap;gap:5px 15px}
+.wallet-list .panel-title>span{font-size:13px}
+.wallet-formula{padding:12px var(--pad);background:#edf6f4;color:#285449;font-size:14px;font-weight:550}
+.wallet-entry{margin-left:auto;text-align:right;flex-shrink:0}
+.wallet-entry strong{font-size:15px}
+.wallet-entry .held{color:#935e07}
+.wallet-list>button>div:first-child{min-width:0}
+.snapshot-note{display:block;margin-top:6px;line-height:1.5;font-size:12px;color:var(--muted)}
+#quota-preview{line-height:1.8}
+#quota-preview b{color:var(--brand)}
+@media(max-width:880px){
+  .point-strip{font-size:12px;gap:6px 9px;padding:8px 9px}
+  .point-strip b{margin-inline:1px}
+}
+@media(max-width:720px){
+  .point-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;justify-items:start;padding:10px 12px}
+  .point-strip button{text-align:left}
+  [data-role=admin] .point-strip strong{grid-column:1/-1}
+  .wallet-list .panel-title{padding-bottom:12px}
+  .wallet-list .panel-title>span,.wallet-entry small,.wallet-list small{font-size:11px}
+  .wallet-list>button{font-size:13px;padding:13px}
+  .wallet-formula{font-size:13px;line-height:1.8}
+  .wallet-entry strong{font-size:13px}
+  .wallet-entry{max-width:51%}
+  .wallet-list>button>.ico{display:none}
+  .wallet-list b{display:block}
+  .personal .value{min-width:0}
+}
+@media(max-width:380px){
+  .point-strip{font-size:11px;padding:8px;column-gap:4px}
+  .wallet-list>button{padding-inline:10px}
+  .wallet-entry strong{font-size:12px;white-space:normal}
+  .personal .value strong{font-size:20px}
+}
