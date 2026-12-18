@@ -34,3 +34,13 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+# Cloud v4 private files and build outputs
+.local/
+.wrangler/
+.openai/
+.dev.vars*
+wrangler.jsonc
+wrangler.toml
+*.protected
+06_本机管理工具/
+dist/

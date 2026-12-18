@@ -1,0 +1,16 @@
+{
+  "name": "tongzhou-escrow",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tongzhou-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_ID",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "tongzhou-receipts" }
+  ]
+}
