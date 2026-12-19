@@ -44,3 +44,14 @@ wrangler.toml
 *.protected
 06_本机管理工具/
 dist/
+
+# SQLite state, private inputs and local configuration
+*.db3
+*.wal
+*.journal
+*.jsonl
+*.dpapi
+!.env.example
+.runtime/
+.venv/
+*.pyc

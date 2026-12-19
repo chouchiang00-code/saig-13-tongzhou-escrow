@@ -93,7 +93,13 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     }catch(error){console.error(error.message);process.exitCode=1;}
     finally{store.close();}
   }else{
-    const app=await serve(store,Number(process.env.PORT||8413));
+    let app;
+    for(let port=Number(process.env.PORT||8413);;port+=100){
+      try{app=await serve(store,port);break}
+      catch(e){
+        if(process.env.PORT||!['EADDRINUSE','EACCES'].includes(e.code)||port>65435){store.close();throw e}
+      }
+    }
     console.log('同舟 · 本地预演（仅本机 SQLite，云端数据独立） '+app.url);
     process.on('SIGINT',async()=>{await app.stop();store.close();process.exit();});
   }
